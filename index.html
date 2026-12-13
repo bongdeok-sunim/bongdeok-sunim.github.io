@@ -1553,6 +1553,7 @@ const CONFIG = {
       upcoming: true,
       chars: [
         { name: "역신", tag: "공개 예정", intro: "", img: "c_2efa24c3_347e4e.webp", pos: "", link: "" },
+        { name: "크람푸스", tag: "XXXX세ㅣ200cmㅣ?", intro: "", hash: [], img: "c_2a34436f_cb708a.webp", pos: "50% 20%", link: "" },
         { name: "이수", tag: "20세ㅣ162cmㅣ?", intro: "내용 바뀔 수 있음.", hash: [], img: "", pos: "", link: "" }
       ]
     }
@@ -3281,7 +3282,8 @@ function applyCfg(map) {
     if ((m = k.match(/^c:(.+):(tag|intro|hash)$/))) { const c = all.filter(function (x) { return x.name === m[1]; })[0]; if (!c) return;
       if (m[2] === 'hash') c.hash = v.split(/\s+/).filter(Boolean); else c[m[2]] = v; }
     else if (k.indexOf('t:') === 0) { CONFIG.trashNotes = CONFIG.trashNotes || {}; CONFIG.trashNotes[k.slice(2)] = v; }
-    else if (k === 'newsel') { try { const o = JSON.parse(v), U = CONFIG.update = CONFIG.update || {}; if (o && typeof o === 'object') { U.newChars = [].concat(o.c || []); U.newTrash = [].concat(o.t || []); U.newSongs = [].concat(o.s || []); U.newDiary = [].concat(o.d || []); U.nv = String(o.at || ''); } } catch (e) {} }
+    else if (k === 'newsel') { try { const o = JSON.parse(v), U = CONFIG.update = CONFIG.update || {}; if (o && typeof o === 'object') { U.newChars = [].concat(o.c || []); U.newTrash = [].concat(o.t || []); U.newSongs = [].concat(o.s || []); U.newDiary = [].concat(o.d || []); U.nv = String(o.at || '');
+      if (U.built && Number(o.at || 0) < U.built.at) { (U.built.chars || []).forEach(function (n) { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); } } } catch (e) {} }
     else if (k === 'dpin') { try { const o = JSON.parse(v); if (o && typeof o === 'object' && CONFIG.diary) CONFIG.diary.pin = o; } catch (e) {} }
     else if (k === 'updlog') CONFIG.updlog = v; else if (k === 'updlogAt') CONFIG.updlogAt = v;
     else if (k === 'notice') CONFIG.notice = v; else if (k === 'marquee') CONFIG.marquee = v; else if (k === 'doc') { CONFIG.doc = CONFIG.doc || {}; CONFIG.doc.text = v; } });
@@ -3442,10 +3444,11 @@ CONFIG.notice = "※안내장※\n입장을 환영합니다!\n도우미를 누�
 /* 업데이트 기록: 올릴 때마다 v를 0.1씩 올리고 날짜·내용을 바꿈.
    newChars / newTrash / newSongs 에 이번에 새로 올린 이름을 적으면 NEW!가 반짝이고 맨 위로 올라옴 ('*' = 전부).
    방문자가 확인하면(브라우저에 기억) NEW!가 사라지고 원래 자리로 돌아감 */
-CONFIG.update = { v: '1.0', date: '26.12.09', notes: [],
-  newChars: ['차욱'], newTrash: ['차욱'], newSongs: [],
+CONFIG.update = { v: '1.1', date: '26.12.14', notes: [],
+  newChars: ['크람푸스'], newTrash: [], newSongs: [],
+  built: { at: 1797176897268, chars: ['크람푸스'] }, /* 파일로 새로 넣은 캐릭터: 관리자가 예전에 저장한 NEW 선택보다 나중 것이면 거기에 얹어서 띄움 */
   /* 캐릭터칸(나이ㅣ키ㅣ직업·줄거리·태그)을 채운 캐릭터 — 안내장에 개수만 뜸 */
-  updChars: ["고도", "고원배", "관국휘", "권백주", "권홍", "금순동", "김태용 (고딩태용)", "김태용 (늙태용)", "김태용 (젊태용)", "도여원", "딘 카터", "몬도", "무명", "문구일", "문성주", "문탁", "박명도", "박수영", "박원결", "배해진", "백지호", "서지구", "서희수", "시마즈 아오이", "여로", "여산호", "여우림", "여우림 (성인 ver)", "염라", "오재희", "오즈", "우겸지수", "원정원", "원호수", "윤묵", "윤태현", "윤혜영", "이담 ♀", "이담 ♂", "이도", "이수", "이우겸", "이재경", "이토 쇼고", "이필원", "이해인", "재효", "주재영", "주현기", "차욱", "최지수", "테오필 드 네르발", "테일러", "해무", "현결", "최경"] };
+  updChars: [] };
 var SEEN_MAP = (function () { try { return JSON.parse(localStorage.getItem('mb_seen') || '{}') || {}; } catch (e) { return {}; } })();
 function newKey(kind, name) { const U = CONFIG.update || {}; /* 아이콘은 새 목록이 바뀌면 다시 뜨게 목록까지 열쇠에 넣음 */
   return kind + ':' + name + '@' + (U.v || '') + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') : ''); }
