@@ -3117,7 +3117,8 @@ function openTrash() {
   const T = (CONFIG.trash || []).concat(trashNames().map(function (n) { return { name: n }; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); }).map(function (c) {
     return { note: true, name: c.name + '_폐기설정.txt', size: N[c.name] ? Math.max(1, Math.round(N[c.name].length / 100)) + 'KB' : '0KB', say: N[c.name] || '아직 버린 설정이 없습니다.' }; }));
   const tnm = function (it) { return it.note ? it.name.replace(/_폐기설정\.txt$/, '') : ''; };
-  T.sort(function (a, b) { return isNew('t', tnm(b)) - isNew('t', tnm(a)); });
+  const tU = (CONFIG.update || {}).tUp || {};
+  T.sort(function (a, b) { return (isNew('t', tnm(b)) - isNew('t', tnm(a))) || (isNew('t', tnm(a)) ? (tU[tnm(b)] || 0) - (tU[tnm(a)] || 0) : 0); }); /* NEW!가 위, 그 안에선 최근에 고친 게 위 */
   markSeen('f', '휴지통');
   const box = h('div', 'trash');
   const msg = h('div', 'trash-msg', T.length ? '폐기 설정 보관함 · 항목 ' + T.length + '개' : '휴지통이 비었어요.');
@@ -3289,6 +3290,7 @@ function applyCfg(map) {
     else if (k === 'newsel') { try { const o = JSON.parse(v), U = CONFIG.update = CONFIG.update || {}; if (o && typeof o === 'object') { U.newChars = [].concat(o.c || []); U.newTrash = [].concat(o.t || []); U.newSongs = [].concat(o.s || []); U.newDiary = [].concat(o.d || []); U.nv = String(o.at || '');
       if (U.built && Number(o.at || 0) < U.built.at) { (U.built.chars || []).forEach(function (n) { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); } } } catch (e) {} }
     else if (k === 'dpin') { try { const o = JSON.parse(v); if (o && typeof o === 'object' && CONFIG.diary) CONFIG.diary.pin = o; } catch (e) {} }
+    else if (k === 'tup') { try { const o = JSON.parse(v); if (o && typeof o === 'object') (CONFIG.update = CONFIG.update || {}).tUp = o; } catch (e) {} }
     else if (k === 'updlog') CONFIG.updlog = v; else if (k === 'updlogAt') CONFIG.updlogAt = v;
     else if (k === 'notice') CONFIG.notice = v; else if (k === 'marquee') CONFIG.marquee = v; else if (k === 'doc') { CONFIG.doc = CONFIG.doc || {}; CONFIG.doc.text = v; } });
 }
@@ -3300,6 +3302,10 @@ function refreshLive() {
 function loadCfg() { return gbCall({ act: 'cfg' }).then(function (r) { if (!r || !r.ok || !r.map) return; applyCfg(r.map); try { localStorage.setItem('mb_cfg', JSON.stringify(r.map)); } catch (e) {} refreshLive(); }).catch(function () {}); }
 function cfgSave(items, msgEl) {
   msgEl.textContent = '저장 중...';
+  /* 폐기설정을 고쳤으면 고친 시각을 같이 저장(최근 40개까지) */
+  const tk = Object.keys(items).filter(function (k) { return k.indexOf('t:') === 0 && String(items[k] || '').replace(/\s/g, ''); });
+  if (tk.length) { const T = Object.assign({}, (CONFIG.update || {}).tUp || {}), now = Date.now(); tk.forEach(function (k) { T[k.slice(2)] = now; });
+    const keep = Object.keys(T).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 40), out = {}; keep.forEach(function (n) { out[n] = T[n]; }); items = Object.assign({}, items, { tup: JSON.stringify(out) }); }
   return gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(function (r) { if (!r || !r.ok) throw new Error('x'); applyCfg(items); cfgCache(items); refreshLive(); msgEl.textContent = '저장했습니다.'; return true; })
     .catch(function () { msgEl.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; return false; });
 }
@@ -3454,15 +3460,18 @@ CONFIG.update = { v: '1.1', date: '26.12.14', notes: [],
   /* 캐릭터칸(나이ㅣ키ㅣ직업·줄거리·태그)을 채운 캐릭터 — 안내장에 개수만 뜸 */
   updChars: [] };
 var SEEN_MAP = (function () { try { return JSON.parse(localStorage.getItem('mb_seen') || '{}') || {}; } catch (e) { return {}; } })();
+/* 폐기설정은 관리자가 고쳐서 저장하면 따로 고르지 않아도 알아서 NEW!가 붙고 휴지통 맨 위로 올라옴. 이름마다 고친 시각(tUp)을 적어 두고, 그 시각으로 '봤음'을 따짐 */
+function tUpKey(name) { const T = (CONFIG.update || {}).tUp || {}; return T[name] ? 'tu:' + name + '@' + T[name] : ''; }
 function newKey(kind, name) { const U = CONFIG.update || {}; /* 아이콘은 새 목록이 바뀌면 다시 뜨게 목록까지 열쇠에 넣음 */
-  return kind + ':' + name + '@' + (U.v || '') + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') : ''); }
+  return kind + ':' + name + '@' + (U.v || '') + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') + (name === '휴지통' && U.tUp ? '~' + Object.keys(U.tUp).sort().map(function (n) { return n + ':' + U.tUp[n]; }).join(',') : '') : ''); }
 function isNew(kind, name) {
   const U = CONFIG.update || {}; const L = kind === 'c' ? U.newChars : kind === 't' ? U.newTrash : kind === 's' ? U.newSongs : kind === 'd' ? U.newDiary : null;
+  if (kind === 't' && name && tUpKey(name) && !SEEN_MAP[tUpKey(name)]) return 1;
   if (!name || !L || !(L.indexOf('*') >= 0 || L.indexOf(name) >= 0)) return 0;
   return SEEN_MAP[newKey(kind, name)] ? 0 : 1;
 }
 function markSeen(kind, name) {
-  const k = newKey(kind, name); if (SEEN_MAP[k]) return; SEEN_MAP[k] = 1;
+  const k = newKey(kind, name), tk = kind === 't' ? tUpKey(name) : ''; if (SEEN_MAP[k] && (!tk || SEEN_MAP[tk])) return; SEEN_MAP[k] = 1; if (tk) SEEN_MAP[tk] = 1;
   try { localStorage.setItem('mb_seen', JSON.stringify(SEEN_MAP)); } catch (e) {}
   if (kind === 'f') refreshNew();
 }
