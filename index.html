@@ -3576,7 +3576,7 @@ setTimeout(function () { if (!hideToday('notice')) openNotice(); }, 350);
 CONFIG.trashSkip = ['이수']; /* 공개 예정 캐릭터 중 아직 휴지통에 안 올릴 이름 */
 CONFIG.trashOnly = ['이필원과 무명']; /* 캐릭터 폴더에선 뺐지만 휴지통의 폐기 설정은 남겨 둠 */
 CONFIG.diary = { title: '구구절절',
-  tabs: [ { k: 'p', name: '제작자 로그', sign: '제작자의 캐릭터 플레이 로그', nw: true, heart: '#000', search: true, viewer: true }, { k: 'd', name: '캐릭터 덕질', pic: true, sign: '알고 하면 더 짜릿한 캐릭터의 설정과 의미들', nw: true, heart: '#000', search: true, viewer: true }, { k: 'm', name: '나의 일기', sign: '굉장히 사적인 제작 관련 혼잣말들', signBg: '#ffe600', signFg: '#000', signLow: true, nw: true, heart: '#e0115f', viewer: true } ],
+  tabs: [ { k: 'p', name: '제작자 로그', sign: '제작자의 캐릭터 플레이 로그', nw: true, heart: '#000', search: true, viewer: true }, { k: 'd', name: '캐릭터 덕질', pic: true, sign: '알고 하면 더 짜릿한 캐릭터의 설정과 의미들', nw: true, heart: '#000', search: true, viewer: true }, { k: 'm', name: '나의 일기', sign: '굉장히 사적인 제작 관련 혼잣말들', signBg: '#ffe600', signFg: '#000', signLow: true, quiet: true, nw: true, heart: '#e0115f', viewer: true } ],
   img: { p: 'd_p.webp', d: 'd_d.webp', m: 'd_m2.webp' } };
 const DIARY_SVG = '<img class="pxi" alt="" draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDUlEQVR42u2XyQ2EMAxFbUQhHCgkdbgaikHUkUI4QCV/LkPElsHZBo0GS0ggGf7zlgSix/7duNB3odWpSkUGgKZpuvSr8usCIS/UGYWJiGieZ/o2AAA4YU3a3z3CqQCbqJXC66YEEXGdohwYdZYSxKT7kPYYgJR0H9L+CQC+mc6RblUJxnHcPLdtmxJ1OEDf9wenUuJFl+KfAVBNgbXW3RtjygJ0XaeCyQXCIfu7D24PY4xxo9s0zVoH+3uOOWRcgXgA9osQiIiDmlBEHMAZhLV20y+abAdPgYhsQO4eQ46EcOXQAmCJ2gcRCMJJJ6JhGPY15XdJcPdKyKWO+lguEYFv2z7zV/hm+fF4LNpebL6dfPt1MdoAAAAASUVORK5CYII=">';
 const LOG_SVG = '<img class="pxi" alt="" draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABRklEQVR4Xu2WPQ6EIBBGceMlKLay9FImXoJiD+N9rCmtLbyCiZtxFvwBcUYwW+y+xMRCnMfHiAjx59fJ7gkgn7bvHQ/rPO4REEIpJeq6Pn19YoF8Uuq1m32Y/FSRBBRW85PDMJBGGBIIYHFTmCYAPYJ9ESGwnTWtsAGKo8QlAbPOvFn7YQpciduuto19DVEgJm439oDAfgNB+E1Gx0mgqqrN6KZp5rXmNRkdR6BtW2f0XcWBxDshn68LkL6Cruvs1Iqi4E8zgCOgtQ4WMDKpRHYC/v+21nr+w5VlaeVSpULsARSDdHwJgcxa6GDTjdkJESml6PveSqwTAcIS/nSJCSyABFwmkVjYAlvG7Kxpz5aDKJBPZtYuKMETWZaDtA/sgT4wJxrENinrPAgQE6ACIsdH8AjgE8JLyufnPsTyPI5Lzi0v/VHePi+hQrvZhvEAAAAASUVORK5CYII=">'; /* 업데이트 로그: 구구절절 확성기의 검은 버전 */
@@ -3631,7 +3631,7 @@ function uaDiary(pw) { const d = kstDay(), A = (CONFIG.uauto || {})[d] || {}; if
 function dySend(data, msg, btn) {
   data.pw = DIARY_PW || ADMIN_PW || ''; btn.disabled = true; msg.textContent = '보내는 중...';
   gbCall(data).then(function (r) {
-    if (r && r.ok) { closeWin('dwrite'); if (data.act === 'ddel') DIARY_SEL = null; else if (r.id) { DIARY_SEL = r.id; } loadDiary(); if (data.act !== 'ddel') uaDiary(data.pw); return; }
+    if (r && r.ok) { closeWin('dwrite'); if (data.act === 'ddel') DIARY_SEL = null; else if (r.id) { DIARY_SEL = r.id; } loadDiary(); /* 나의 일기(quiet)는 로그에 안 올림 */ const qt = data.tab || (DIARY.filter(function (x) { return x.id === data.id; })[0] || {}).tab; if (data.act !== 'ddel' && !(dyTab(qt) || {}).quiet) uaDiary(data.pw); return; }
     if (r && r.err === 'pw') DIARY_PW = null;
     msg.textContent = r && r.err === 'pw' ? '비밀번호가 틀렸습니다. 창을 닫고 다시 누르세요.' : r && r.err === 'none' ? '이미 없는 글입니다.' : '안 됐습니다. 다시 눌러 보세요.'; btn.disabled = false;
   }).catch(function () { msg.textContent = '연결이 안 됩니다. 다시 눌러 보세요.'; btn.disabled = false; });
