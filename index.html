@@ -3242,12 +3242,14 @@ function autoLogText() { const U = CONFIG.update || {}; if (!U.v) return ''; con
 function adminOff() { Object.keys(ADM_PEND).forEach(function (k) { delete ADM_PEND[k]; }); ADMIN_PW = null; ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; document.body.classList.remove('admin'); Object.keys(wins).forEach(function (k) { if (k === 'adminp' || k === 'admlog' || k === 'admq' || k === 'tnote' || k.indexOf('c:') === 0) closeWin(k); }); }
 function openAdminLog() {
   const box = h('div', 'adm'); let txt = ulogToday(); const had = !!txt.replace(/\s/g, ''), nextV = (function () { const L = ulogAll(), d = kstDay(), me = L.filter(function (e) { return e.d === d; })[0]; return me ? me.v : ((10 + L.length) / 10).toFixed(1); })();
-  const nc = Object.keys(ADMIN_EDITS.c).length, nt = Object.keys(ADMIN_EDITS.t).length, add = [];
-  if (nc) add.push('+ 캐릭터 설명 ' + nc + '개 업데이트'); if (nt) add.push('+ 폐기설정 ' + nt + '개 업데이트');
-  box.appendChild(h('div', 'adm-tip', '업데이트 로그에 오늘 날짜로 쌓이는 글. 맨 윗줄 "v' + nextV + ' 업데이트 날짜"는 자동으로 붙으니 내용만 쓰면 됩니다. 비워 두고 저장하면 오늘 일지는 안 올라갑니다.' + (add.length ? ' 이번에 고친 것을 아래에 붙여놨으니 필요 없으면 지우세요.' : '')));
-  const t = admField(box, '업데이트 일지 (v' + nextV + ')', (txt ? txt + (add.length ? '\n' : '') : '') + add.join('\n'), true, 8);
+  box.appendChild(h('div', 'adm-tip', '안 써도 됩니다. 캐릭터 설명·폐기설정을 고쳐서 저장하면 "+ 캐릭터 설명 업데이트: 이름" 줄이 업데이트 로그에 알아서 올라가고 그 캐릭터에 NEW!가 붙습니다. 여기엔 따로 덧붙이고 싶은 말만 쓰세요. 맨 윗줄 "v' + nextV + ' 업데이트 날짜"도 자동입니다.'));
+  const t = admField(box, '덧붙일 말 (v' + nextV + ')', txt, true, 6);
   /* NEW! 띄울 것 고르기: [선택]을 누르면 목록이 펼쳐지고, 누른 이름에만 NEW!가 뜸. 일지를 저장할 때 같이 저장됨 */
-  const U0 = CONFIG.update || {}, sel = { c: {}, t: {}, s: {}, d: {} }; let selTouched = false;
+  const U0 = CONFIG.update || {}, sel = { c: {}, t: {}, s: {}, d: {} }; let selTouched = false, autoTouched = false;
+  /* 고쳐서 알아서 NEW!가 붙은 것(auto)도 켜진 채로 보여주고, 끄면 그 NEW!만 내림(오타만 고쳤을 때) */
+  const auto = { c: Object.assign({}, U0.cUp || {}), t: Object.assign({}, U0.tUp || {}), s: {}, d: {} }, man = { c: U0.newChars || [], t: U0.newTrash || [], s: [], d: [] };
+  const autoOnly = function (k, key) { return !!auto[k][key] && man[k].indexOf(key) < 0; };
+  Object.keys(auto.c).forEach(function (n) { sel.c[n] = 1; }); Object.keys(auto.t).forEach(function (n) { sel.t[n] = 1; });
   (U0.newDiary || []).forEach(function (n) { sel.d[n] = 1; });
   (U0.newChars || []).forEach(function (n) { sel.c[n] = 1; }); (U0.newTrash || []).forEach(function (n) { sel.t[n] = 1; }); (U0.newSongs || []).forEach(function (n) { sel.s[n] = 1; });
   const names = []; CONFIG.folders.forEach(function (fd) { (fd.chars || []).forEach(function (c) { if (names.indexOf(c.name) < 0) names.push(c.name); }); });
@@ -3261,20 +3263,22 @@ function openAdminLog() {
     Array.prototype.forEach.call(panel.querySelectorAll('.new-chip'), function (c) { c.style.display = !kw || c.textContent.replace(/\s+/g, '').toLowerCase().indexOf(kw) >= 0 ? '' : 'none'; }); });
   const cnt = function (o) { return Object.keys(o).filter(function (k) { return k.charAt(0) !== '@'; }).length; };
   const fo = function () { const L = []; ['c', 't', 's', 'd'].forEach(function (k) { Object.keys(sel[k]).forEach(function (x) { if (x.charAt(0) === '@') L.push(k === 'd' && dyTab(x.slice(1)) ? dyTab(x.slice(1)).name : x.slice(1)); }); }); return L.length ? ' / 폴더만: ' + L.join(', ') : ''; };
-  const sum = function () { pickSum.textContent = '캐릭터 ' + cnt(sel.c) + ' / 폐기설정 ' + cnt(sel.t) + ' / 플리 ' + cnt(sel.s) + ' / 구구절절 글 ' + cnt(sel.d) + fo() + (selTouched ? '  (저장 전)' : ''); };
+  const sum = function () { pickSum.textContent = '캐릭터 ' + cnt(sel.c) + ' / 폐기설정 ' + cnt(sel.t) + ' / 플리 ' + cnt(sel.s) + ' / 구구절절 글 ' + cnt(sel.d) + fo() + (selTouched || autoTouched ? '  (저장 전)' : ''); };
   [['c', '캐릭터', names, CONFIG.folders.map(function (fd) { return fd.name; })], ['t', '폐기설정', tnames, ['휴지통']], ['s', '플리', (CONFIG.songs || []).map(function (g) { return g.title; }), ['플리']],
     ['d', '구구절절', DIARY.slice().sort(function (a, b) { return b.t - a.t; }).map(function (r) { return [r.id, (dyTab(r.tab) || {}).name + ' · ' + r.text.split('\n')[0].slice(0, 24)]; }),
       [['@' + CONFIG.diary.title, '폴더만 · ' + CONFIG.diary.title]].concat(CONFIG.diary.tabs.map(function (t) { return ['@' + t.k, '메뉴만 · ' + t.name]; }))]].forEach(function (g) {
     const hd = h('div', 'new-pick-hd'); hd.appendChild(h('b', null, g[1])); const allb = h('button', 'dy-x', '전부 넣기'), clr = h('button', 'dy-x', '전부 빼기'); allb.type = clr.type = 'button'; hd.appendChild(allb); hd.appendChild(clr); panel.appendChild(hd);
     const wrap = h('div', 'new-pick-list'); panel.appendChild(wrap);
     const chip = function (key, label, cls) { const b = h('button', 'new-chip' + (cls || '') + (sel[g[0]][key] ? ' on' : ''), label); b.type = 'button'; b._k = key;
-      b.addEventListener('click', function () { if (sel[g[0]][key]) delete sel[g[0]][key]; else sel[g[0]][key] = 1; b.classList.toggle('on', !!sel[g[0]][key]); selTouched = true; sum(); }); wrap.appendChild(b); };
+      if (autoOnly(g[0], key)) b.title = '고쳐서 자동으로 붙은 NEW!';
+      b.addEventListener('click', function () { if (sel[g[0]][key]) delete sel[g[0]][key]; else sel[g[0]][key] = 1; b.classList.toggle('on', !!sel[g[0]][key]); if (autoOnly(g[0], key)) autoTouched = true; else selTouched = true; sum(); }); wrap.appendChild(b); };
     /* 폴더만: 안의 항목엔 안 붙이고 아이콘에만 NEW!를 띄움 */
     g[3].forEach(function (fn) { if (Array.isArray(fn)) chip(fn[0], fn[1], ' fo'); else chip('@' + fn, '폴더만 · ' + fn, ' fo'); });
     g[2].forEach(function (n) { if (Array.isArray(n)) chip(n[0], n[1]); else chip(n, n); });
     if (!g[2].length) wrap.appendChild(h('span', 'dy-rx-e', '아직 글 없음'));
     const each = function (on) { Array.prototype.forEach.call(wrap.children, function (x) { if (!x._k || x.style.display === 'none' || (on && x._k.charAt(0) === '@')) return; /* 지금 보이는 것만. 전부 넣기는 '폴더만'은 안 건드림 */
-      if (on) sel[g[0]][x._k] = 1; else delete sel[g[0]][x._k]; x.classList.toggle('on', on); }); selTouched = true; sum(); };
+      if (!!sel[g[0]][x._k] === on) return; if (autoOnly(g[0], x._k)) autoTouched = true; else selTouched = true;
+      if (on) sel[g[0]][x._k] = 1; else delete sel[g[0]][x._k]; x.classList.toggle('on', on); }); sum(); };
     allb.addEventListener('click', function () { each(true); }); clr.addEventListener('click', function () { each(false); });
   });
   pickBtn.addEventListener('click', function () { panel.style.display = panel.style.display === 'none' ? '' : 'none'; }); sum();
@@ -3284,8 +3288,13 @@ function openAdminLog() {
     /* 예전 방식으로 써 둔 마지막 일지가 덮여 사라지지 않게 날짜별 칸으로 옮겨 둠 */
     if (CONFIG.updlog && /^\d{4}-\d\d-\d\d$/.test(CONFIG.updlogAt || '') && CONFIG.updlogAt !== kstDay() && !(CONFIG.ulogs || {})[CONFIG.updlogAt]) items['ul:' + CONFIG.updlogAt] = CONFIG.updlog;
     if (body.replace(/\s/g, '') || had) { items['ul:' + kstDay()] = body; items.updlog = body; items.updlogAt = kstDay(); } /* 내용이 있을 때만 오늘 일지로 올림(있던 걸 지우면 내려감) */
-    if (selTouched) items.newsel = JSON.stringify({ c: Object.keys(sel.c), t: Object.keys(sel.t), s: Object.keys(sel.s), d: Object.keys(sel.d), at: Date.now() }); /* 고른 게 바뀌었을 때만 새 도장 → 방문자한테 NEW!가 다시 뜸 */
-    return cfgSave(items, msg).then(function (ok) { if (ok) { ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; selTouched = false; sum(); refreshNew(); } return ok; }); };
+    const pick = function (k) { return Object.keys(sel[k]).filter(function (n) { return !autoOnly(k, n); }); };
+    if (selTouched) items.newsel = JSON.stringify({ c: pick('c'), t: pick('t'), s: Object.keys(sel.s), d: Object.keys(sel.d), at: Date.now() }); /* 고른 게 바뀌었을 때만 새 도장 → 방문자한테 NEW!가 다시 뜸 */
+    if (autoTouched) { /* 자동 NEW!를 끈 이름은 고친 시각 목록과 오늘 자동 일지에서 뺌 */
+      const d = kstDay(), A = (CONFIG.uauto || {})[d], cut = { c: [], t: [] };
+      [['c', 'cUp', 'cup'], ['t', 'tUp', 'tup']].forEach(function (x) { const cur = (CONFIG.update || {})[x[1]] || {}, out = {}; Object.keys(cur).forEach(function (n) { if (sel[x[0]][n] || !auto[x[0]][n]) out[n] = cur[n]; else cut[x[0]].push(n); }); if (cut[x[0]].length) items[x[2]] = JSON.stringify(out); });
+      if (A && (cut.c.length || cut.t.length)) items['ua:' + d] = JSON.stringify({ c: (A.c || []).filter(function (n) { return cut.c.indexOf(n) < 0; }), t: (A.t || []).filter(function (n) { return cut.t.indexOf(n) < 0; }) }); }
+    return cfgSave(items, msg).then(function (ok) { if (ok) { ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; selTouched = autoTouched = false; ['c', 't'].forEach(function (k) { Object.keys(auto[k]).forEach(function (n) { if (!sel[k][n]) delete auto[k][n]; }); }); sum(); refreshNew(); } return ok; }); };
   b1.addEventListener('click', save); b2.addEventListener('click', function () { save().then(function (ok) { if (ok) adminOff(); }); }); b3.addEventListener('click', adminOff);
   openWin('admlog', '업데이트 일지', box, 460, true, true);
 }
@@ -3299,6 +3308,8 @@ function applyCfg(map) {
       if (U.built && Number(o.at || 0) < U.built.at) { (U.built.chars || []).forEach(function (n) { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); } } } catch (e) {} }
     else if (k === 'dpin') { try { const o = JSON.parse(v); if (o && typeof o === 'object' && CONFIG.diary) CONFIG.diary.pin = o; } catch (e) {} }
     else if (k === 'tup') { try { const o = JSON.parse(v); if (o && typeof o === 'object') (CONFIG.update = CONFIG.update || {}).tUp = o; } catch (e) {} }
+    else if (k === 'cup') { try { const o = JSON.parse(v); if (o && typeof o === 'object') (CONFIG.update = CONFIG.update || {}).cUp = o; } catch (e) {} }
+    else if (k.indexOf('ua:') === 0) { try { const o = JSON.parse(v); if (o && typeof o === 'object') { CONFIG.uauto = CONFIG.uauto || {}; CONFIG.uauto[k.slice(3)] = o; } } catch (e) {} }
     else if (k === 'updlog') CONFIG.updlog = v; else if (k === 'updlogAt') CONFIG.updlogAt = v;
     else if (k.indexOf('ul:') === 0) { CONFIG.ulogs = CONFIG.ulogs || {}; CONFIG.ulogs[k.slice(3)] = v; }
     else if (k === 'notice') CONFIG.notice = v; else if (k === 'marquee') CONFIG.marquee = v; else if (k === 'doc') { CONFIG.doc = CONFIG.doc || {}; CONFIG.doc.text = v; } });
@@ -3315,6 +3326,14 @@ function cfgSave(items, msgEl) {
   const tk = Object.keys(items).filter(function (k) { return k.indexOf('t:') === 0 && String(items[k] || '').replace(/\s/g, ''); });
   if (tk.length) { const T = Object.assign({}, (CONFIG.update || {}).tUp || {}), now = Date.now(); tk.forEach(function (k) { T[k.slice(2)] = now; });
     const keep = Object.keys(T).sort(function (a, b) { return T[b] - T[a]; }).slice(0, 40), out = {}; keep.forEach(function (n) { out[n] = T[n]; }); items = Object.assign({}, items, { tup: JSON.stringify(out) }); }
+  /* 캐릭터칸(나이·줄거리·태그)을 고쳤을 때도 똑같이: 고친 시각(cup)을 저장 → 그 캐릭터에 알아서 NEW! */
+  const cn = []; Object.keys(items).forEach(function (k) { const m = k.match(/^c:(.+):(tag|intro|hash)$/); if (m && cn.indexOf(m[1]) < 0) cn.push(m[1]); });
+  if (cn.length) { const C = Object.assign({}, (CONFIG.update || {}).cUp || {}), now = Date.now(); cn.forEach(function (n) { C[n] = now; });
+    const keep = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; }).slice(0, 40), out = {}; keep.forEach(function (n) { out[n] = C[n]; }); items = Object.assign({}, items, { cup: JSON.stringify(out) }); }
+  /* 고친 이름을 오늘 날짜 자동 일지(ua:날짜)에 쌓음 → 업데이트 로그에 알아서 한 줄씩 뜸 */
+  if (cn.length || tk.length) { const d = kstDay(), A = (CONFIG.uauto || {})[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []) };
+    cn.forEach(function (n) { if (o.c.indexOf(n) < 0) o.c.push(n); }); tk.forEach(function (k) { const n = k.slice(2); if (o.t.indexOf(n) < 0) o.t.push(n); });
+    items = Object.assign({}, items, {}); items['ua:' + d] = JSON.stringify(o); }
   return gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(function (r) { if (!r || !r.ok) throw new Error('x'); applyCfg(items); cfgCache(items); refreshLive(); msgEl.textContent = '저장했습니다.'; return true; })
     .catch(function () { msgEl.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; return false; });
 }
@@ -3415,7 +3434,7 @@ function openAdminConfirm() {
     admSaveAll().then(function (ok) { if (!ok) { msg.textContent = '저장하지 못했습니다. 다시 눌러주세요.'; lg.disabled = false; return; } closeWin('admq'); openAdminLog(); }); });
   y.addEventListener('click', function () { y.disabled = true; msg.textContent = '저장 중...';
     admSaveAll().then(function (ok) { if (!ok) { msg.textContent = '저장하지 못했습니다. 다시 눌러주세요.'; y.disabled = false; return; }
-      closeWin('admq'); if (Object.keys(ADMIN_EDITS.c).length || Object.keys(ADMIN_EDITS.t).length) openAdminLog(); else adminOff(); }); });
+      closeWin('admq'); adminOff(); }); }); /* 고친 건 일지·NEW!에 알아서 올라가니 일지 창을 따로 안 띄움 */
   n.addEventListener('click', function () { closeWin('admq'); });
   openWin('admq', '관리자 모드', box, 320, true, true);
 }
@@ -3460,7 +3479,11 @@ function ulogAll() { const m = Object.assign({}, CONFIG.ulogHist || {}), U = CON
   if (CONFIG.updlog && /^\d{4}-\d\d-\d\d$/.test(CONFIG.updlogAt || '')) m[CONFIG.updlogAt] = CONFIG.updlog;
   Object.keys(CONFIG.ulogs || {}).forEach(function (d) { m[d] = CONFIG.ulogs[d]; });
   const strip = function (t) { const L = String(t || '').split('\n'); if (/^\s*v\s*\d+(\.\d+)*\s*업데이트/i.test(L[0] || '')) L.shift(); return L.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, ''); };
-  return Object.keys(m).filter(function (d) { return String(m[d] || '').replace(/\s/g, ''); }).sort().map(function (d, i) { return { d: d, v: ((10 + i) / 10).toFixed(1), t: strip(m[d]) }; }).reverse(); } /* 버전 번호는 날짜순으로 v1.0부터 0.1씩 자동 */
+  /* 관리자가 고친 것(ua:날짜)은 그날 일지 밑에 알아서 붙음. 일지를 안 써도 그 줄만으로 하루치가 생김 */
+  const au = function (d) { const A = (CONFIG.uauto || {})[d] || {}, L = [], one = function (nm, l) { l = (l || []).filter(Boolean); if (l.length) L.push('+ ' + nm + ' 업데이트' + (l.length <= 5 ? ': ' + l.join(', ') : ' ' + l.length + '개')); }; one('캐릭터 설명', A.c); one('폐기설정', A.t); return L.join('\n'); };
+  Object.keys(CONFIG.uauto || {}).forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d) && m[d] == null && au(d)) m[d] = ''; });
+  const full = function (d) { const a = strip(m[d]), b = au(d); return a && b ? a + '\n' + b : a || b; };
+  return Object.keys(m).filter(function (d) { return full(d).replace(/\s/g, ''); }).sort().map(function (d, i) { return { d: d, v: ((10 + i) / 10).toFixed(1), t: full(d) }; }).reverse(); } /* 버전 번호는 날짜순으로 v1.0부터 0.1씩 자동 */
 function ulogToday() { const d = kstDay(); return (CONFIG.ulogs || {})[d] != null ? CONFIG.ulogs[d] : (CONFIG.updlog && CONFIG.updlogAt === d ? CONFIG.updlog : ''); }
 function ulogSeenKey() { const L = ulogAll(); return L.length ? 'ulog:' + L[0].d + ':' + logKey(L[0].t) : ''; }
 function ulogHot() { const k = ulogSeenKey(); return !!k && !SEEN_MAP[k]; }
@@ -3496,17 +3519,22 @@ CONFIG.update = { v: '1.1', date: '26.12.14', notes: [],
 var SEEN_MAP = (function () { try { return JSON.parse(localStorage.getItem('mb_seen') || '{}') || {}; } catch (e) { return {}; } })();
 /* 폐기설정은 관리자가 고쳐서 저장하면 따로 고르지 않아도 알아서 NEW!가 붙고 휴지통 맨 위로 올라옴. 이름마다 고친 시각(tUp)을 적어 두고, 그 시각으로 '봤음'을 따짐 */
 function tUpKey(name) { const T = (CONFIG.update || {}).tUp || {}; return T[name] ? 'tu:' + name + '@' + T[name] : ''; }
+function cUpKey(name) { const C = (CONFIG.update || {}).cUp || {}; return C[name] ? 'cu:' + name + '@' + C[name] : ''; }
+function upKey(kind, name) { return kind === 't' ? tUpKey(name) : kind === 'c' ? cUpKey(name) : ''; }
+/* 폴더 아이콘 열쇠에 얹는 꼬리표: 그 폴더 안에서 고친 캐릭터가 생기면 아이콘 NEW!가 다시 뜸(고친 게 없으면 빈 글자라 예전 기록 그대로) */
+function cUpSig(label) { const C = (CONFIG.update || {}).cUp; if (!C) return ''; const fd = (CONFIG.folders || []).filter(function (f) { return f.name === label; })[0]; if (!fd) return '';
+  const L = (fd.chars || []).map(function (c) { return c.name; }).filter(function (n) { return C[n]; }).sort().map(function (n) { return n + ':' + C[n]; }); return L.length ? '~' + L.join(',') : ''; }
 function newKey(kind, name) { const U = CONFIG.update || {}; /* 아이콘은 새 목록이 바뀌면 다시 뜨게 목록까지 열쇠에 넣음 */
   /* '1.1'은 고정값: 버전 숫자를 올릴 때마다 이미 본 NEW!가 전부 다시 뜨던 걸 막음(지금까지 본 기록은 그대로 유효) */
-  return kind + ':' + name + '@' + '1.1' + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') + (name === '휴지통' && U.tUp ? '~' + Object.keys(U.tUp).sort().map(function (n) { return n + ':' + U.tUp[n]; }).join(',') : '') : ''); }
+  return kind + ':' + name + '@' + '1.1' + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') + (name === '휴지통' && U.tUp ? '~' + Object.keys(U.tUp).sort().map(function (n) { return n + ':' + U.tUp[n]; }).join(',') : '') + cUpSig(name) : ''); }
 function isNew(kind, name) {
   const U = CONFIG.update || {}; const L = kind === 'c' ? U.newChars : kind === 't' ? U.newTrash : kind === 's' ? U.newSongs : kind === 'd' ? U.newDiary : null;
-  if (kind === 't' && name && tUpKey(name) && !SEEN_MAP[tUpKey(name)]) return 1;
+  if (name && upKey(kind, name) && !SEEN_MAP[upKey(kind, name)]) return 1;
   if (!name || !L || !(L.indexOf('*') >= 0 || L.indexOf(name) >= 0)) return 0;
   return SEEN_MAP[newKey(kind, name)] ? 0 : 1;
 }
 function markSeen(kind, name) {
-  const k = newKey(kind, name), tk = kind === 't' ? tUpKey(name) : ''; if (SEEN_MAP[k] && (!tk || SEEN_MAP[tk])) return; SEEN_MAP[k] = 1; if (tk) SEEN_MAP[tk] = 1;
+  const k = newKey(kind, name), tk = upKey(kind, name); if (SEEN_MAP[k] && (!tk || SEEN_MAP[tk])) return; SEEN_MAP[k] = 1; if (tk) SEEN_MAP[tk] = 1;
   try { localStorage.setItem('mb_seen', JSON.stringify(SEEN_MAP)); } catch (e) {}
   if (kind === 'f') refreshNew();
 }
