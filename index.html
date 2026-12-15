@@ -3242,7 +3242,7 @@ function autoLogText() { const U = CONFIG.update || {}; if (!U.v) return ''; con
 function adminOff() { Object.keys(ADM_PEND).forEach(function (k) { delete ADM_PEND[k]; }); ADMIN_PW = null; ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; document.body.classList.remove('admin'); Object.keys(wins).forEach(function (k) { if (k === 'adminp' || k === 'admlog' || k === 'admq' || k === 'tnote' || k.indexOf('c:') === 0) closeWin(k); }); }
 function openAdminLog() {
   const box = h('div', 'adm'); let txt = ulogToday(); const had = !!txt.replace(/\s/g, ''), nextV = (function () { const L = ulogAll(), d = kstDay(), me = L.filter(function (e) { return e.d === d; })[0]; return me ? me.v : ((10 + L.length) / 10).toFixed(1); })();
-  box.appendChild(h('div', 'adm-tip', '안 써도 됩니다. 캐릭터 설명·폐기설정을 고쳐서 저장하면 "+ 캐릭터 설명 업데이트: 이름" 줄이 업데이트 로그에 알아서 올라가고 그 캐릭터에 NEW!가 붙습니다. 여기엔 따로 덧붙이고 싶은 말만 쓰세요. 맨 윗줄 "v' + nextV + ' 업데이트 날짜"도 자동입니다.'));
+  box.appendChild(h('div', 'adm-tip', "안 써도 됩니다. 캐릭터 설명·폐기설정을 고치거나 구구절절에 글을 올리면 '[이름] 소개 수정', '[구구절절] 업데이트!' 같은 줄이 업데이트 로그에 알아서 올라가고 NEW!가 붙습니다. 여기엔 따로 덧붙이고 싶은 말만 쓰세요. 맨 윗줄 'v" + nextV + " 업데이트 날짜'도 자동입니다."));
   const t = admField(box, '덧붙일 말 (v' + nextV + ')', txt, true, 6);
   /* NEW! 띄울 것 고르기: [선택]을 누르면 목록이 펼쳐지고, 누른 이름에만 NEW!가 뜸. 일지를 저장할 때 같이 저장됨 */
   const U0 = CONFIG.update || {}, sel = { c: {}, t: {}, s: {}, d: {} }; let selTouched = false, autoTouched = false;
@@ -3293,7 +3293,7 @@ function openAdminLog() {
     if (autoTouched) { /* 자동 NEW!를 끈 이름은 고친 시각 목록과 오늘 자동 일지에서 뺌 */
       const d = kstDay(), A = (CONFIG.uauto || {})[d], cut = { c: [], t: [] };
       [['c', 'cUp', 'cup'], ['t', 'tUp', 'tup']].forEach(function (x) { const cur = (CONFIG.update || {})[x[1]] || {}, out = {}; Object.keys(cur).forEach(function (n) { if (sel[x[0]][n] || !auto[x[0]][n]) out[n] = cur[n]; else cut[x[0]].push(n); }); if (cut[x[0]].length) items[x[2]] = JSON.stringify(out); });
-      if (A && (cut.c.length || cut.t.length)) items['ua:' + d] = JSON.stringify({ c: (A.c || []).filter(function (n) { return cut.c.indexOf(n) < 0; }), t: (A.t || []).filter(function (n) { return cut.t.indexOf(n) < 0; }) }); }
+      if (A && (cut.c.length || cut.t.length)) { const o2 = { c: (A.c || []).filter(function (n) { return cut.c.indexOf(n) < 0; }), t: (A.t || []).filter(function (n) { return cut.t.indexOf(n) < 0; }) }; if (A.d) o2.d = 1; items['ua:' + d] = JSON.stringify(o2); } }
     return cfgSave(items, msg).then(function (ok) { if (ok) { ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; selTouched = autoTouched = false; ['c', 't'].forEach(function (k) { Object.keys(auto[k]).forEach(function (n) { if (!sel[k][n]) delete auto[k][n]; }); }); sum(); refreshNew(); } return ok; }); };
   b1.addEventListener('click', save); b2.addEventListener('click', function () { save().then(function (ok) { if (ok) adminOff(); }); }); b3.addEventListener('click', adminOff);
   openWin('admlog', '업데이트 일지', box, 460, true, true);
@@ -3331,7 +3331,7 @@ function cfgSave(items, msgEl) {
   if (cn.length) { const C = Object.assign({}, (CONFIG.update || {}).cUp || {}), now = Date.now(); cn.forEach(function (n) { C[n] = now; });
     const keep = Object.keys(C).sort(function (a, b) { return C[b] - C[a]; }).slice(0, 40), out = {}; keep.forEach(function (n) { out[n] = C[n]; }); items = Object.assign({}, items, { cup: JSON.stringify(out) }); }
   /* 고친 이름을 오늘 날짜 자동 일지(ua:날짜)에 쌓음 → 업데이트 로그에 알아서 한 줄씩 뜸 */
-  if (cn.length || tk.length) { const d = kstDay(), A = (CONFIG.uauto || {})[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []) };
+  if (cn.length || tk.length) { const d = kstDay(), A = (CONFIG.uauto || {})[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []) }; if (A.d) o.d = 1;
     cn.forEach(function (n) { if (o.c.indexOf(n) < 0) o.c.push(n); }); tk.forEach(function (k) { const n = k.slice(2); if (o.t.indexOf(n) < 0) o.t.push(n); });
     items = Object.assign({}, items, {}); items['ua:' + d] = JSON.stringify(o); }
   return gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(function (r) { if (!r || !r.ok) throw new Error('x'); applyCfg(items); cfgCache(items); refreshLive(); msgEl.textContent = '저장했습니다.'; return true; })
@@ -3480,7 +3480,8 @@ function ulogAll() { const m = Object.assign({}, CONFIG.ulogHist || {}), U = CON
   Object.keys(CONFIG.ulogs || {}).forEach(function (d) { m[d] = CONFIG.ulogs[d]; });
   const strip = function (t) { const L = String(t || '').split('\n'); if (/^\s*v\s*\d+(\.\d+)*\s*업데이트/i.test(L[0] || '')) L.shift(); return L.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, ''); };
   /* 관리자가 고친 것(ua:날짜)은 그날 일지 밑에 알아서 붙음. 일지를 안 써도 그 줄만으로 하루치가 생김 */
-  const au = function (d) { const A = (CONFIG.uauto || {})[d] || {}, L = [], one = function (nm, l) { l = (l || []).filter(Boolean); if (l.length) L.push('+ ' + nm + ' 업데이트' + (l.length <= 5 ? ': ' + l.join(', ') : ' ' + l.length + '개')); }; one('캐릭터 설명', A.c); one('폐기설정', A.t); return L.join('\n'); };
+  const au = function (d) { const A = (CONFIG.uauto || {})[d] || {}, L = [], one = function (nm, l) { l = (l || []).filter(Boolean); if (l.length <= 6) l.forEach(function (n) { L.push('[' + n + '] ' + nm); }); else L.push('[' + l.slice(0, 3).join(', ') + ' 외 ' + (l.length - 3) + '명] ' + nm); };
+    if (A.d) L.push('[' + ((CONFIG.diary || {}).title || '구구절절') + '] 업데이트!'); one('소개 수정', A.c); one('폐기설정 수정', A.t); return L.join('\n'); };
   Object.keys(CONFIG.uauto || {}).forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d) && m[d] == null && au(d)) m[d] = ''; });
   const full = function (d) { const a = strip(m[d]), b = au(d); return a && b ? a + '\n' + b : a || b; };
   return Object.keys(m).filter(function (d) { return full(d).replace(/\s/g, ''); }).sort().map(function (d, i) { return { d: d, v: ((10 + i) / 10).toFixed(1), t: full(d) }; }).reverse(); } /* 버전 번호는 날짜순으로 v1.0부터 0.1씩 자동 */
@@ -3624,10 +3625,13 @@ function dyNeedPw(fn) {
   if (wins.dpass) closeWin('dpass');
   openWin('dpass', '비밀번호', box, 280, true, true); try { inp.focus(); } catch (e) {}
 }
+/* 글을 올리거나 고치면 오늘 자동 일지에 '[구구절절] 업데이트!' 한 줄을 얹음(하루 한 번만 저장) */
+function uaDiary(pw) { const d = kstDay(), A = (CONFIG.uauto || {})[d] || {}; if (A.d) return; const it = {}; it['ua:' + d] = JSON.stringify({ c: [].concat(A.c || []), t: [].concat(A.t || []), d: 1 });
+  gbCall({ act: 'cfgset', pw: pw, data: JSON.stringify(it) }).then(function (r) { if (!r || !r.ok) return; applyCfg(it); cfgCache(it); refreshNew(); if (wins.ulogs && ULOG_DRAW) ULOG_DRAW(); }).catch(function () {}); }
 function dySend(data, msg, btn) {
   data.pw = DIARY_PW || ADMIN_PW || ''; btn.disabled = true; msg.textContent = '보내는 중...';
   gbCall(data).then(function (r) {
-    if (r && r.ok) { closeWin('dwrite'); if (data.act === 'ddel') DIARY_SEL = null; else if (r.id) { DIARY_SEL = r.id; } loadDiary(); return; }
+    if (r && r.ok) { closeWin('dwrite'); if (data.act === 'ddel') DIARY_SEL = null; else if (r.id) { DIARY_SEL = r.id; } loadDiary(); if (data.act !== 'ddel') uaDiary(data.pw); return; }
     if (r && r.err === 'pw') DIARY_PW = null;
     msg.textContent = r && r.err === 'pw' ? '비밀번호가 틀렸습니다. 창을 닫고 다시 누르세요.' : r && r.err === 'none' ? '이미 없는 글입니다.' : '안 됐습니다. 다시 눌러 보세요.'; btn.disabled = false;
   }).catch(function () { msg.textContent = '연결이 안 됩니다. 다시 눌러 보세요.'; btn.disabled = false; });
