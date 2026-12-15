@@ -1385,6 +1385,7 @@
   .dy-pin { flex:none; background:#000; color:#fff; font-size:10px !important; padding:0 5px; line-height:16px; } .dy-row.on .dy-pin { background:#fff; color:#000; }
   .n-logs .page { max-height:min(56vh, 420px); overflow-y:auto; -webkit-overflow-scrolling:touch; text-align:left; }
   .ul-e { padding:0 0 10px; margin:0 0 10px; border-bottom:1px dashed #808080; } .ul-e:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .ul-h { display:block; font-weight:800; margin:0 0 2px; } .notice .upd .ul-h .new-tag { display:inline-block !important; margin:0 0 0 7px; }
   .ul-d { display:flex; align-items:center; gap:6px; font-size:11px !important; color:#fff; background:var(--th,#000080); color:var(--thf,#fff); padding:1px 7px; width:max-content; margin:0 0 5px; line-height:1.5; }
   .ul-d .new-tag { position:static; margin:0; } .ul-none { color:#777; }
   .dy-pick { display:flex; gap:6px; } .dy-pick .xp-btn.on { font-weight:700; background:#fff; }
@@ -3240,11 +3241,11 @@ function autoLogText() { const U = CONFIG.update || {}; if (!U.v) return ''; con
   if (cnt.length) L.push('+ ' + cnt.join(' / ')); if ((U.updChars || []).length) L.push('+ 캐릭터칸 업데이트 ' + U.updChars.length + '개'); (U.notes || []).forEach(function (n) { L.push('+ ' + n); }); return L.join('\n'); }
 function adminOff() { Object.keys(ADM_PEND).forEach(function (k) { delete ADM_PEND[k]; }); ADMIN_PW = null; ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; document.body.classList.remove('admin'); Object.keys(wins).forEach(function (k) { if (k === 'adminp' || k === 'admlog' || k === 'admq' || k === 'tnote' || k.indexOf('c:') === 0) closeWin(k); }); }
 function openAdminLog() {
-  const box = h('div', 'adm'); let txt = CONFIG.updlog || autoLogText();
+  const box = h('div', 'adm'); let txt = ulogToday(); const had = !!txt.replace(/\s/g, ''), nextV = (function () { const L = ulogAll(), d = kstDay(), me = L.filter(function (e) { return e.d === d; })[0]; return me ? me.v : ((10 + L.length) / 10).toFixed(1); })();
   const nc = Object.keys(ADMIN_EDITS.c).length, nt = Object.keys(ADMIN_EDITS.t).length, add = [];
   if (nc) add.push('+ 캐릭터 설명 ' + nc + '개 업데이트'); if (nt) add.push('+ 폐기설정 ' + nt + '개 업데이트');
-  box.appendChild(h('div', 'adm-tip', '업데이트 일지 창에 뜨는 글. 저장한 날 하루 동안만 방문자한테 뜹니다. 첫 줄은 굵게. 다 지우고 저장하면 자동 문구로 돌아갑니다.' + (add.length ? ' 이번에 고친 것을 아래에 붙여놨으니 필요 없으면 지우세요.' : '')));
-  const t = admField(box, '업데이트 일지', txt + (add.length ? '\n' + add.join('\n') : ''), true, 8);
+  box.appendChild(h('div', 'adm-tip', '업데이트 로그에 오늘 날짜로 쌓이는 글. 맨 윗줄 "v' + nextV + ' 업데이트 날짜"는 자동으로 붙으니 내용만 쓰면 됩니다. 비워 두고 저장하면 오늘 일지는 안 올라갑니다.' + (add.length ? ' 이번에 고친 것을 아래에 붙여놨으니 필요 없으면 지우세요.' : '')));
+  const t = admField(box, '업데이트 일지 (v' + nextV + ')', (txt ? txt + (add.length ? '\n' : '') : '') + add.join('\n'), true, 8);
   /* NEW! 띄울 것 고르기: [선택]을 누르면 목록이 펼쳐지고, 누른 이름에만 NEW!가 뜸. 일지를 저장할 때 같이 저장됨 */
   const U0 = CONFIG.update || {}, sel = { c: {}, t: {}, s: {}, d: {} }; let selTouched = false;
   (U0.newDiary || []).forEach(function (n) { sel.d[n] = 1; });
@@ -3279,8 +3280,10 @@ function openAdminLog() {
   pickBtn.addEventListener('click', function () { panel.style.display = panel.style.display === 'none' ? '' : 'none'; }); sum();
   const row = h('div', 'adm-row'); const msg = h('div', 'adm-msg'); row.appendChild(msg);
   const b1 = h('button', 'xp-btn', '저장'), b2 = h('button', 'xp-btn', '저장하고 끄기'), b3 = h('button', 'xp-btn', '그냥 끄기'); [b1, b2, b3].forEach(function (b) { b.type = 'button'; row.appendChild(b); }); box.appendChild(row);
-  const save = function () { const items = { updlog: t.value.replace(/\s+$/, ''), updlogAt: kstDay() }; items['ul:' + kstDay()] = items.updlog; /* 날짜별로도 쌓아 둠 */
-    if (CONFIG.updlog && /^\d{4}-\d\d-\d\d$/.test(CONFIG.updlogAt || '') && CONFIG.updlogAt !== kstDay() && !(CONFIG.ulogs || {})[CONFIG.updlogAt]) items['ul:' + CONFIG.updlogAt] = CONFIG.updlog; /* 예전 방식으로 써 둔 마지막 일지가 덮여 사라지지 않게 날짜별 칸으로 옮겨 둠 */
+  const save = function () { const items = {}, body = t.value.replace(/\s+$/, '');
+    /* 예전 방식으로 써 둔 마지막 일지가 덮여 사라지지 않게 날짜별 칸으로 옮겨 둠 */
+    if (CONFIG.updlog && /^\d{4}-\d\d-\d\d$/.test(CONFIG.updlogAt || '') && CONFIG.updlogAt !== kstDay() && !(CONFIG.ulogs || {})[CONFIG.updlogAt]) items['ul:' + CONFIG.updlogAt] = CONFIG.updlog;
+    if (body.replace(/\s/g, '') || had) { items['ul:' + kstDay()] = body; items.updlog = body; items.updlogAt = kstDay(); } /* 내용이 있을 때만 오늘 일지로 올림(있던 걸 지우면 내려감) */
     if (selTouched) items.newsel = JSON.stringify({ c: Object.keys(sel.c), t: Object.keys(sel.t), s: Object.keys(sel.s), d: Object.keys(sel.d), at: Date.now() }); /* 고른 게 바뀌었을 때만 새 도장 → 방문자한테 NEW!가 다시 뜸 */
     return cfgSave(items, msg).then(function (ok) { if (ok) { ADMIN_EDITS.c = {}; ADMIN_EDITS.t = {}; selTouched = false; sum(); refreshNew(); } return ok; }); };
   b1.addEventListener('click', save); b2.addEventListener('click', function () { save().then(function (ok) { if (ok) adminOff(); }); }); b3.addEventListener('click', adminOff);
@@ -3456,7 +3459,9 @@ function ulogAll() { const m = Object.assign({}, CONFIG.ulogHist || {}), U = CON
   if (mm) { const t = autoLogText(); if (t) m['20' + mm[1] + '-' + mm[2] + '-' + mm[3]] = t; }
   if (CONFIG.updlog && /^\d{4}-\d\d-\d\d$/.test(CONFIG.updlogAt || '')) m[CONFIG.updlogAt] = CONFIG.updlog;
   Object.keys(CONFIG.ulogs || {}).forEach(function (d) { m[d] = CONFIG.ulogs[d]; });
-  return Object.keys(m).filter(function (d) { return String(m[d] || '').replace(/\s/g, ''); }).sort().reverse().map(function (d) { return { d: d, t: m[d] }; }); }
+  const strip = function (t) { const L = String(t || '').split('\n'); if (/^\s*v\s*\d+(\.\d+)*\s*업데이트/i.test(L[0] || '')) L.shift(); return L.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, ''); };
+  return Object.keys(m).filter(function (d) { return String(m[d] || '').replace(/\s/g, ''); }).sort().map(function (d, i) { return { d: d, v: ((10 + i) / 10).toFixed(1), t: strip(m[d]) }; }).reverse(); } /* 버전 번호는 날짜순으로 v1.0부터 0.1씩 자동 */
+function ulogToday() { const d = kstDay(); return (CONFIG.ulogs || {})[d] != null ? CONFIG.ulogs[d] : (CONFIG.updlog && CONFIG.updlogAt === d ? CONFIG.updlog : ''); }
 function ulogSeenKey() { const L = ulogAll(); return L.length ? 'ulog:' + L[0].d + ':' + logKey(L[0].t) : ''; }
 function ulogHot() { const k = ulogSeenKey(); return !!k && !SEEN_MAP[k]; }
 function openUlogs() {
@@ -3466,8 +3471,8 @@ function openUlogs() {
   noteWin('ulogs', '업데이트 로그 - 메모장', 'n-log n-logs', function (page) {
     const draw = function () { page.textContent = ''; const L = ulogAll();
       if (!L.length) { page.appendChild(h('div', 'ul-none', '아직 업데이트 기록이 없습니다.')); return; }
-      L.forEach(function (e) { const box = h('div', 'ul-e'), hd = h('div', 'ul-d', e.d.slice(2).replace(/-/g, '.')); if (e.d === fresh) hd.appendChild(h('span', 'new-tag', 'NEW!'));
-        const up = h('div', 'upd'); e.t.split('\n').forEach(function (l, i) { up.appendChild(h(i ? 'span' : 'b', null, l || '\u00a0')); }); box.appendChild(hd); box.appendChild(up); page.appendChild(box); }); };
+      L.forEach(function (e) { const box = h('div', 'ul-e'), up = h('div', 'upd'), hd = h('b', 'ul-h', 'v' + e.v + ' 업데이트  ' + e.d.slice(2).replace(/-/g, '.')); if (e.d === fresh) hd.appendChild(h('span', 'new-tag', 'NEW!'));
+        up.appendChild(hd); if (e.t) e.t.split('\n').forEach(function (l) { up.appendChild(h('span', null, l || '\u00a0')); }); box.appendChild(up); page.appendChild(box); }); };
     ULOG_DRAW = draw; draw(); }, null, 360);
   const w = wins.ulogs && wins.ulogs.win; if (w) { const hc = w.querySelector('.heart-ck'); if (hc) hc.style.display = 'none';
     if (ADMIN_PW) { const ft = w.querySelector('.foot'), b = h('button', 'xp-btn', '오늘 일지 쓰기'); b.type = 'button'; b.addEventListener('click', openAdminLog); if (ft) ft.insertBefore(b, ft.firstChild); } }
@@ -3545,6 +3550,7 @@ CONFIG.diary = { title: '구구절절',
   tabs: [ { k: 'p', name: '제작자 로그', sign: '제작자의 캐릭터 플레이 로그', nw: true, heart: '#000', search: true, viewer: true }, { k: 'd', name: '캐릭터 덕질', pic: true, sign: '알고 하면 더 짜릿한 캐릭터의 설정과 의미들', nw: true, heart: '#000', search: true, viewer: true }, { k: 'm', name: '나의 일기', sign: '굉장히 사적인 제작 관련 혼잣말들', signBg: '#ffe600', signFg: '#000', signLow: true, nw: true, heart: '#e0115f', viewer: true } ],
   img: { p: 'd_p.webp', d: 'd_d.webp', m: 'd_m2.webp' } };
 const DIARY_SVG = '<img class="pxi" alt="" draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABDUlEQVR42u2XyQ2EMAxFbUQhHCgkdbgaikHUkUI4QCV/LkPElsHZBo0GS0ggGf7zlgSix/7duNB3odWpSkUGgKZpuvSr8usCIS/UGYWJiGieZ/o2AAA4YU3a3z3CqQCbqJXC66YEEXGdohwYdZYSxKT7kPYYgJR0H9L+CQC+mc6RblUJxnHcPLdtmxJ1OEDf9wenUuJFl+KfAVBNgbXW3RtjygJ0XaeCyQXCIfu7D24PY4xxo9s0zVoH+3uOOWRcgXgA9osQiIiDmlBEHMAZhLV20y+abAdPgYhsQO4eQ46EcOXQAmCJ2gcRCMJJJ6JhGPY15XdJcPdKyKWO+lguEYFv2z7zV/hm+fF4LNpebL6dfPt1MdoAAAAASUVORK5CYII=">';
+const LOG_SVG = '<img class="pxi" alt="" draggable="false" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABRklEQVR4Xu2WPQ6EIBBGceMlKLay9FImXoJiD+N9rCmtLbyCiZtxFvwBcUYwW+y+xMRCnMfHiAjx59fJ7gkgn7bvHQ/rPO4REEIpJeq6Pn19YoF8Uuq1m32Y/FSRBBRW85PDMJBGGBIIYHFTmCYAPYJ9ESGwnTWtsAGKo8QlAbPOvFn7YQpciduuto19DVEgJm439oDAfgNB+E1Gx0mgqqrN6KZp5rXmNRkdR6BtW2f0XcWBxDshn68LkL6Cruvs1Iqi4E8zgCOgtQ4WMDKpRHYC/v+21nr+w5VlaeVSpULsARSDdHwJgcxa6GDTjdkJESml6PveSqwTAcIS/nSJCSyABFwmkVjYAlvG7Kxpz5aDKJBPZtYuKMETWZaDtA/sgT4wJxrENinrPAgQE6ACIsdH8AjgE8JLyufnPsTyPI5Lzi0v/VHePi+hQrvZhvEAAAAASUVORK5CYII=">'; /* 업데이트 로그: 구구절절 확성기의 검은 버전 */
 const DY_HEART = '<svg class="dy-h" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
 let DIARY = []; try { DIARY = JSON.parse(localStorage.getItem('mb_diary') || '[]') || []; } catch (e) { DIARY = []; }
 let DREAD = {}; try { DREAD = JSON.parse(localStorage.getItem('mb_dread') || '{}') || {}; } catch (e) { DREAD = {}; }
@@ -3804,11 +3810,11 @@ function openDiary() {
 })();
 addItem(mL, DIARY_SVG, CONFIG.diary.title, '제작일기', openDiary);
 (function () {
-  const ic = h('div', 'icon'); ic.innerHTML = NOTE_SVG; ic.appendChild(h('div', 'label', '업데이트 로그'));
+  const ic = h('div', 'icon'); ic.innerHTML = LOG_SVG; ic.appendChild(h('div', 'label', '업데이트 로그'));
   bindOpen(ic, openUlogs, function () { selectOnly(iconsEl, ic); });
   iconsEl.insertBefore(ic, iconsEl.children[2] || null); /* 구구절절 바로 밑 */
 })();
-addItem(mL, NOTE_SVG, '업데이트 로그', '날짜별 업데이트 내역', openUlogs);
+addItem(mL, LOG_SVG, '업데이트 로그', '날짜별 업데이트 내역', openUlogs);
 /* 시작 메뉴 > 테마 색 변경하기: 작은 창에서 색을 골라 누름 (누른 사람 화면만, 머무는 동안만) */
 function openTheme() {
   if (wins.theme) { focusWin('theme'); return; }
