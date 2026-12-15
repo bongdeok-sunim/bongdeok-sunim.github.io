@@ -3463,7 +3463,8 @@ var SEEN_MAP = (function () { try { return JSON.parse(localStorage.getItem('mb_s
 /* 폐기설정은 관리자가 고쳐서 저장하면 따로 고르지 않아도 알아서 NEW!가 붙고 휴지통 맨 위로 올라옴. 이름마다 고친 시각(tUp)을 적어 두고, 그 시각으로 '봤음'을 따짐 */
 function tUpKey(name) { const T = (CONFIG.update || {}).tUp || {}; return T[name] ? 'tu:' + name + '@' + T[name] : ''; }
 function newKey(kind, name) { const U = CONFIG.update || {}; /* 아이콘은 새 목록이 바뀌면 다시 뜨게 목록까지 열쇠에 넣음 */
-  return kind + ':' + name + '@' + (U.v || '') + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') + (name === '휴지통' && U.tUp ? '~' + Object.keys(U.tUp).sort().map(function (n) { return n + ':' + U.tUp[n]; }).join(',') : '') : ''); }
+  /* '1.1'은 고정값: 버전 숫자를 올릴 때마다 이미 본 NEW!가 전부 다시 뜨던 걸 막음(지금까지 본 기록은 그대로 유효) */
+  return kind + ':' + name + '@' + '1.1' + (U.nv ? '/' + U.nv : '') + (kind === 'f' ? '#' + [U.newChars, U.newTrash, U.newSongs, U.newDiary].map(function (l) { return (l || []).join(','); }).join('|') + (name === '휴지통' && U.tUp ? '~' + Object.keys(U.tUp).sort().map(function (n) { return n + ':' + U.tUp[n]; }).join(',') : '') : ''); }
 function isNew(kind, name) {
   const U = CONFIG.update || {}; const L = kind === 'c' ? U.newChars : kind === 't' ? U.newTrash : kind === 's' ? U.newSongs : kind === 'd' ? U.newDiary : null;
   if (kind === 't' && name && tUpKey(name) && !SEEN_MAP[tUpKey(name)]) return 1;
