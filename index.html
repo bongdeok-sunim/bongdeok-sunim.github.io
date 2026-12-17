@@ -1195,7 +1195,7 @@ function buildHelp(wb) { wb.textContent = ''; clearInterval(helpT); const box = 
     b.addEventListener('click', () => { MT.me++; MT.pend++; lsSet('bd_mt', MT.me); if (!MT.t) MT.t = setTimeout(mtFlush, 1200); draw(); tok(); const p = hh('span', 'mt-p', '+1'); p.style.left = (38 + Math.random() * 24) + '%'; w.appendChild(p); setTimeout(() => p.remove(), 900); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); });
     w.appendChild(tot); w.appendChild(b); w.appendChild(me); sub.appendChild(w); MT.draw = () => { if (tot.isConnected) draw(); }; draw(); mtSend(0); });
   /* 맨 아래에 따로, 크게 */
-  const lo = hh('button', 'hp-lotus', '연꽃 내려드릴?'); lo.type = 'button'; lo.addEventListener('click', () => { clearInterval(helpT); shut(); lotusRain(); });
+  const lo = hh('button', 'hp-lotus', '연꽃 ㄱ?'); lo.type = 'button'; lo.addEventListener('click', () => { clearInterval(helpT); shut(); lotusRain(); });
   box.appendChild(list); box.appendChild(say); box.appendChild(sub); box.appendChild(lo); wb.appendChild(box); }
 /* 목탁: 모두가 두드린 횟수는 미리보기에선 예시 숫자에서 시작해 이 화면 안에서만 올라감. 진짜 홈페이지에선 서버에 모아 셈 */
 /* 전생 보기: 같은 이름이면 늘 같은 전생. 이름은 어디에도 남기지 않음 */
