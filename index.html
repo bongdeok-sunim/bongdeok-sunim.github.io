@@ -1341,13 +1341,17 @@ const bgmDraw = () => { const on = !BGM.paused; bgmBtn.classList.toggle('on', on
 const bgmPlay = () => { if (bgmHold) return; try { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
 BGM.addEventListener('play', bgmDraw); BGM.addEventListener('pause', bgmDraw);
 bgmBtn.addEventListener('click', () => { if (BGM.paused) { bgmWant = true; lsSet('bd_bgm', 'on'); bgmPlay(); } else { bgmWant = false; lsSet('bd_bgm', 'off'); BGM.pause(); } });
-const bgmFirst = e => { removeEventListener('click', bgmFirst, true); removeEventListener('keydown', bgmFirst, true); if (e.target && e.target.closest && e.target.closest('#bgm')) return; if (bgmWant && BGM.paused) { if (bgmHold) bgmWas = true; else bgmPlay(); } };
-addEventListener('click', bgmFirst, true); addEventListener('keydown', bgmFirst, true);
+/* 들어오자마자 일단 틀어 봄(브라우저가 허락하면 바로 나옴). 막히면 화면에 처음 손이 닿는 순간(누르기·떼기·자판) 시작 */
+const BGM_EV = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+const bgmFirst = e => { if (e.target && e.target.closest && e.target.closest('#bgm')) { bgmOff(); return; } if (!bgmWant || !BGM.paused) { if (!BGM.paused) bgmOff(); return; } if (bgmHold) { bgmWas = true; return; } try { const p = BGM.play(); if (p && p.then) p.then(bgmOff).catch(() => {}); } catch (x) {} };
+const bgmOff = () => BGM_EV.forEach(t => removeEventListener(t, bgmFirst, true));
+BGM_EV.forEach(t => addEventListener(t, bgmFirst, true));
+if (bgmWant) { try { const p = BGM.play(); if (p && p.then) p.then(bgmOff).catch(() => {}); } catch (x) {} }
 function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.paused; bgmHold = true; BGM.pause(); } }
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218062021';
+const BUILD = '1218062254';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
