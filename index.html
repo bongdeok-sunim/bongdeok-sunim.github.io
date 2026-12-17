@@ -437,11 +437,9 @@ body.admin .admchip { display:block; }
 .dy-s { font-size:clamp(11px, 3.2vw, 13px); }
 .pl-now { font-size:clamp(11px, 3.2vw, 13px); }
 @media (max-width:680px) { .dy-t { gap:6px 18px; } .hp-list { gap:8px 20px; } .hp-say, .mate-s, .gh-n, .gh-c, .dy-s, .pl-now, .tr-h { white-space:nowrap; } }
-.stage { transform-origin:50% 100%; }
-.stage.bowing { animation:bow 1s ease-in-out; }
+
 .mid.long { font-size:44px; letter-spacing:.02em; }
 body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
-@keyframes bow { 0%,100% { transform:perspective(900px) rotateX(0) translateY(0) scaleY(1); } 50% { transform:perspective(900px) rotateX(62deg) translateY(9%) scaleY(.82); } }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -1215,13 +1213,17 @@ function mtSend(n) { return gbCall({ act: 'mt', n: n }).then(r => { if (r && r.o
 function mtFlush() { MT.t = null; const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; mtSend(n).then(() => { if (MT.pend && !MT.t) MT.t = setTimeout(mtFlush, 1200); }); }
 addEventListener('pagehide', () => { const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; try { navigator.sendBeacon(API, new URLSearchParams({ act: 'mt', n: String(n) })); } catch (e) {} });
 /*BOW*/
-/* 108배 대신 해드림: 불상이 앞으로 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠. 가운데에 몇 배째인지 뜸 */
-function bow108() { const st = document.querySelector('.stage'), mid = document.getElementById('mid'); if (st._bow) return; st._bow = 1; let n = 0;
+/* 108배 대신 해드림: 불상이 앞으로 푹 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠. 가운데에 몇 배째인지 뜸.
+   그림 안에서만 불상을 눌렀다 펴는 방식(화면 전체를 기울이지 않음) → 배경에 줄무늬·띠가 생기지 않음 */
+function bow108() { const mid = document.getElementById('mid'), parts = [fig.querySelector('image'), document.getElementById('hands'), document.getElementById('pray')]; if (fig._bow) return; fig._bow = 1; let n = 0;
   /* 절하는 동안은 손·옴을 눌러도 반응 안 함(가운데 글씨가 메뉴 이름으로 덮이지 않게). 끝 인사가 사라질 때 풀림 */
   document.body.classList.add('busy'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} hot = -1; armed = -1; handEls.forEach(g => g.classList.remove('on'));
-  const end = () => { st._bow = 0; st.classList.remove('bowing'); st.style.animationDuration = ''; mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long', 'show'); document.body.classList.remove('busy'); }, 4200); };
+  const pose = k => parts.forEach(p => { if (k >= .999) p.removeAttribute('transform'); else p.setAttribute('transform', 'translate(0 1010) scale(1 ' + k.toFixed(4) + ') translate(0 -1010)'); });
+  const end = () => { fig._bow = 0; pose(1); mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long', 'show'); document.body.classList.remove('busy'); }, 4200); };
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { end(); return; }
-  const one = () => { n++; const d = 1100 + n * 250; /* 갈수록 힘들어서 느려짐 */ mid.classList.remove('long'); mid.textContent = n + '배'; mid.classList.add('show'); st.style.animationDuration = d + 'ms'; st.classList.remove('bowing'); void st.offsetWidth; st.classList.add('bowing'); setTimeout(() => { if (n >= 3) end(); else one(); }, d + 150); };
+  const one = () => { n++; const d = 1100 + n * 250, t0 = performance.now(); /* 갈수록 힘들어서 느려짐 */ mid.classList.remove('long'); mid.textContent = n + '배'; mid.classList.add('show');
+    const step = now => { const x = Math.min(1, (now - t0) / d), s = Math.sin(Math.PI * x); pose(1 - .7 * s * s); if (x < 1) requestAnimationFrame(step); else { pose(1); setTimeout(() => { if (n >= 3) end(); else one(); }, 150); } };
+    requestAnimationFrame(step); };
   one(); }
 /*/BOW*/
 let actx = null;
@@ -1323,7 +1325,7 @@ try { applyCfg(lsGet('mb_cfg', null)); } catch (e) {}
 refreshNew(); loadCfg(); loadDiary();
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218054511';
+const BUILD = '1218054644';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
