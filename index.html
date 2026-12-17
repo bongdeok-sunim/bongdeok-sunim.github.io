@@ -442,6 +442,24 @@ body.admin .admchip { display:block; }
 .mid.long { font-size:44px; letter-spacing:.02em; }
 body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 
+.lb-w { margin:0 auto 20px; width:min(420px,100%); }
+.lb { text-align:center; }
+.lb-slot { display:block; width:100%; padding:13px 16px 12px; background:none; border:1px solid var(--red); color:var(--ink); cursor:pointer; box-shadow:0 0 10px rgba(224,48,30,.28), inset 0 0 14px rgba(224,48,30,.12); transition:box-shadow .25s; }
+.lb-slot:hover, .lb.open .lb-slot, .lb.got .lb-slot { box-shadow:0 0 16px rgba(224,48,30,.6), inset 0 0 18px rgba(224,48,30,.22); }
+.lb-t { display:block; font-family:var(--display); font-size:clamp(17px, 5vw, 21px); letter-spacing:.28em; text-indent:.28em; color:var(--red); }
+.lb-hole { display:block; width:62%; height:7px; margin:9px auto 8px; background:#000; border:1px solid #5a1a12; border-radius:4px; box-shadow:inset 0 2px 4px #000; }
+.lb-s { display:block; font-size:clamp(11px, 3.2vw, 12.5px); color:var(--dim); letter-spacing:.04em; }
+.lb-f { display:none; flex-direction:column; gap:8px; margin:0 auto; width:88%; padding:14px 16px 12px; background:#131316; border:1px solid #2a2416; border-top:0; text-align:left; }
+.lb.open .lb-f { display:flex; animation:lbin .28s ease-out; }
+.lb.sent .lb-f { animation:lbgo .6s ease-in forwards; }
+.lb-f input, .lb-f textarea { width:100%; background:none; border:0; border-bottom:1px solid #3d382c; padding:7px 2px; color:var(--ink); font:inherit; font-size:14.5px; line-height:1.7; outline:none; resize:vertical; }
+.lb-f input:focus, .lb-f textarea:focus { border-bottom-color:var(--jade); }
+.lb-f .pt-b { margin:0; }
+.lb-done { margin:12px 0 0; min-height:0; font-family:var(--display); font-size:clamp(15px, 4.6vw, 19px); color:var(--jade); }
+.lb-done:empty { display:none; }
+@keyframes lbin { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:none; } }
+@keyframes lbgo { to { opacity:0; transform:translateY(-58px) scale(.5, .12); } }
+@media (prefers-reduced-motion:reduce) { .lb.open .lb-f, .lb.sent .lb-f { animation:none; } }
 .bgm { width:46px; height:46px; padding:6px; margin-bottom:0; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .bgm svg { display:block; width:100%; height:100%; fill:#fff; opacity:.8; transition:opacity .2s, filter .2s; }
 .bgm:hover svg, .bgm:focus-visible svg { opacity:1; filter:drop-shadow(0 0 5px rgba(255,255,255,.85)); }
@@ -994,12 +1012,12 @@ function buildGuest(wb) { wb.textContent = ''; const f = hh('form', 'gb'), nm = 
   nm.id = 'gb-nm'; nm.type = 'text'; nm.maxLength = 20; nm.placeholder = '별명'; nm.setAttribute('aria-label', '별명'); nm.autocomplete = 'off'; t.id = 'gb-tx'; t.rows = 5; t.maxLength = 240; t.setAttribute('aria-label', '남길 말'); t.placeholder = '하고 싶은 말을 남겨주세요!\n제가 매일매일 확인합니다!\n감사합니당'; ok.type = 'submit';
   const load = () => { if (!ADMIN_PW) return; list.textContent = ''; list.appendChild(hh('div', 'gal-h', '받은 글 불러오는 중...'));
     gbCall({ act: 'list', pw: ADMIN_PW }).then(r => { list.textContent = ''; if (!r || !r.ok) { list.appendChild(hh('p', 'pt-msg', '불러오지 못했습니다.')); return; }
-      const hd = hh('div', 'gal-h'); hd.appendChild(hh('b', null, '받은 글')); hd.appendChild(hh('small', null, '모두 ' + r.rows.length + '개')); list.appendChild(hd); if (!r.rows.length) list.appendChild(hh('p', 'pt-msg', '아직 남긴 글이 없습니다.'));
+      const hd = hh('div', 'gal-h'); hd.appendChild(hh('b', null, '받은 글')); r.rows = r.rows.filter(it => String(it.nick || '').indexOf(LOGREQ) !== 0); hd.appendChild(hh('small', null, '모두 ' + r.rows.length + '개')); list.appendChild(hd); if (!r.rows.length) list.appendChild(hh('p', 'pt-msg', '아직 남긴 글이 없습니다.'));
       r.rows.forEach(it => { const row = hh('div', 'gb-r'); row.appendChild(hh('span', 'gb-d', qFmt(it.t))); row.appendChild(hh('b', null, it.nick)); row.appendChild(hh('p', null, it.memo));
         row.appendChild(sureBtn('삭제', '진짜 삭제', b => { b.disabled = true; gbCall({ act: 'del', pw: ADMIN_PW, id: it.id }).then(load).catch(() => { b.disabled = false; b.textContent = '못 지움'; }); })); list.appendChild(row); }); })
       .catch(() => { list.textContent = ''; list.appendChild(hh('p', 'pt-msg', '불러오지 못했습니다. 잠시 뒤에 다시.')); }); };
   f.addEventListener('submit', e => { e.preventDefault(); if (busy) return; const v = t.value.trim(); if (!v) { msg.textContent = '메모를 먼저 적어주세요.'; return; } busy = true; ok.disabled = true; msg.textContent = '저장 중...';
-    gbCall({ act: 'add', nick: nm.value.trim().replace(/^(\s*\[질문\])+/, ''), memo: v }).then(r => { if (r && r.ok === false) throw new Error('x'); t.value = ''; msg.textContent = '잘 받았습니다. 감사합니당'; load(); })
+    gbCall({ act: 'add', nick: nm.value.trim().replace(/^(\s*\[[^\]]*\])+/, '').trim(), memo: v }).then(r => { if (r && r.ok === false) throw new Error('x'); t.value = ''; msg.textContent = '잘 받았습니다. 감사합니당'; load(); })
       .catch(() => { msg.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 시도해주세요.'; }).then(() => { busy = false; ok.disabled = false; }); });
   f.appendChild(nm); f.appendChild(t); const row = hh('div', 'gb-b'); row.appendChild(msg); row.appendChild(ok); f.appendChild(row); wb.appendChild(f); wb.appendChild(list); load(); }
 
@@ -1046,6 +1064,23 @@ function buildTrash(wb) { wb.textContent = ''; const box = hh('div', 'tr'); wb.a
       row.appendChild(mkBtn('pt-b up', '저장', () => { const it = {}; it['t:' + n] = ta.value.replace(/\s+$/, ''); cfgSave(it, msg).then(ok => { if (ok) p.textContent = TNOTES[n] || '아직 버린 설정이 없습니다.'; }); })); f.appendChild(row); box.appendChild(f); } };
   list(); }
 
+/* 로그 신청함: 제작자 로그 칸 위의 우편함. 투입구를 누르면 쪽지가 펼쳐지고, 넣으면 쪽지가 투입구로 빨려 들어감.
+   신청은 방명록과 같은 곳에 '[로그신청]' 꼬리표를 달아 쌓임 → 관리자는 이 자리에서 모아 보고 지움(방명록 목록엔 안 섞임) */
+const LOGREQ = '[로그신청]';
+function logBox(wrap) { wrap.textContent = ''; const box = hh('div', 'lb'), slot = mkBtn('lb-slot', null, () => { const on = !box.classList.contains('open'); box.classList.toggle('open', on); slot.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { done.textContent = ''; try { ta.focus(); } catch (e) {} } });
+  const f = hh('form', 'lb-f'), nm = hh('input'), ta = hh('textarea'), ok = hh('button', 'pt-b up', '넣기'), msg = hh('span', 'pt-msg', ''), done = hh('p', 'lb-done', ''), list = hh('div', 'gb-l'); let busy = false;
+  slot.setAttribute('aria-expanded', 'false'); slot.appendChild(hh('span', 'lb-t', '로그 신청함')); slot.appendChild(hh('span', 'lb-hole')); slot.appendChild(hh('span', 'lb-s', '보고 싶은 로그를 적어 넣어주세요'));
+  nm.type = 'text'; nm.maxLength = 12; nm.placeholder = '별명'; nm.setAttribute('aria-label', '별명'); nm.autocomplete = 'off'; ta.rows = 3; ta.maxLength = 240; ta.placeholder = '어떤 캐릭터의 어떤 로그가 보고 싶은지'; ta.setAttribute('aria-label', '신청할 로그'); ok.type = 'submit';
+  const load = () => { if (!ADMIN_PW) return; list.textContent = ''; gbCall({ act: 'list', pw: ADMIN_PW }).then(r => { if (!r || !r.ok) return; const L = r.rows.filter(it => String(it.nick || '').indexOf(LOGREQ) === 0); list.textContent = '';
+    const hd = hh('div', 'gal-h'); hd.appendChild(hh('b', null, '들어온 신청')); hd.appendChild(hh('small', null, L.length + '개')); list.appendChild(hd);
+    L.forEach(it => { const row = hh('div', 'gb-r'); row.appendChild(hh('span', 'gb-d', qFmt(it.t))); row.appendChild(hh('b', null, String(it.nick).slice(LOGREQ.length).trim() || '이름 없는 방문자')); row.appendChild(hh('p', null, it.memo));
+      row.appendChild(sureBtn('삭제', '진짜 삭제', b => { b.disabled = true; gbCall({ act: 'del', pw: ADMIN_PW, id: it.id }).then(load).catch(() => { b.disabled = false; b.textContent = '못 지움'; }); })); list.appendChild(row); }); }).catch(() => {}); };
+  f.addEventListener('submit', e => { e.preventDefault(); if (busy) return; const v = ta.value.trim(); if (!v) { msg.textContent = '신청할 로그를 적어주세요.'; return; } busy = true; ok.disabled = true; msg.textContent = '넣는 중...';
+    gbCall({ act: 'add', nick: (LOGREQ + ' ' + nm.value.trim().replace(/^(\s*\[[^\]]*\])+/, '')).trim(), memo: v }).then(r => { if (r && r.ok === false) throw new Error('x'); msg.textContent = ''; box.classList.add('sent');
+      setTimeout(() => { ta.value = ''; box.classList.remove('open', 'sent'); slot.setAttribute('aria-expanded', 'false'); done.textContent = '제가 열심히 긁어오겠습니다.'; box.classList.add('got'); setTimeout(() => box.classList.remove('got'), 1600); load(); }, 620); })
+      .catch(() => { msg.textContent = '넣지 못했습니다. 잠시 뒤에 다시 넣어주세요.'; }).then(() => { busy = false; ok.disabled = false; }); });
+  const row = hh('div', 'fm-r'); row.appendChild(msg); row.appendChild(ok); f.appendChild(nm); f.appendChild(ta); f.appendChild(row);
+  box.appendChild(slot); box.appendChild(f); box.appendChild(done); wrap.appendChild(box); wrap.appendChild(list); load(); }
 /* 구구절절: 위에 세 칸(글자만), 그 밑에 한 줄 소개, 그 밑에 글 목록. 글을 누르면 본문·사진·스티커 */
 const RX_SET = ['❤️', '🖤', '🤍', '💛', '🫶', '😂', '🤣', '😭', '🥹', '😍', '🥰', '😳', '🫠', '😱', '🤔', '🤤', '👍', '👏', '🙏', '👀', '🔥', '✨', '💯', '💦', '🐧', '🐬', '🐋', '🕊️', '🪷'], RX_MAX = 3;
 const RX_CATS = [['자주', RX_SET]].concat([["표정", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤"], ["사람", "👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 🫷 🫸 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 🧔‍♂️ 🧔‍♀️ 👨‍🦰 👨‍🦱 👨‍🦳 👨‍🦲 👩 👩‍🦰 🧑‍🦰 👩‍🦱 🧑‍🦱 👩‍🦳 🧑‍🦳 👩‍🦲 🧑‍🦲 👱‍♀️ 👱‍♂️ 🧓 👴 👵 🙍 🙍‍♂️ 🙍‍♀️ 🙎 🙎‍♂️ 🙎‍♀️ 🙅 🙅‍♂️ 🙅‍♀️ 🙆 🙆‍♂️ 🙆‍♀️ 💁 💁‍♂️ 💁‍♀️ 🙋 🙋‍♂️ 🙋‍♀️ 🧏 🧏‍♂️ 🧏‍♀️ 🙇 🙇‍♂️ 🙇‍♀️ 🤦 🤦‍♂️ 🤦‍♀️ 🤷 🤷‍♂️ 🤷‍♀️ 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🧑‍🎓 👨‍🎓 👩‍🎓 🧑‍🏫 👨‍🏫 👩‍🏫 🧑‍⚖️ 👨‍⚖️ 👩‍⚖️ 🧑‍🌾 👨‍🌾 👩‍🌾 🧑‍🍳 👨‍🍳 👩‍🍳 🧑‍🔧 👨‍🔧 👩‍🔧 🧑‍🏭 👨‍🏭 👩‍🏭 🧑‍💼 👨‍💼 👩‍💼 🧑‍🔬 👨‍🔬 👩‍🔬 🧑‍💻 👨‍💻 👩‍💻 🧑‍🎤 👨‍🎤 👩‍🎤 🧑‍🎨 👨‍🎨 👩‍🎨 🧑‍✈️ 👨‍✈️ 👩‍✈️ 🧑‍🚀 👨‍🚀 👩‍🚀 🧑‍🚒 👨‍🚒 👩‍🚒 👮 👮‍♂️ 👮‍♀️ 🕵️ 🕵️‍♂️ 🕵️‍♀️ 💂 💂‍♂️ 💂‍♀️ 🥷 👷 👷‍♂️ 👷‍♀️ 🫅 🤴 👸 👳 👳‍♂️ 👳‍♀️ 👲 🧕 🤵 🤵‍♂️ 🤵‍♀️ 👰 👰‍♂️ 👰‍♀️ 🤰 🫃 🫄 🤱 👩‍🍼 👨‍🍼 🧑‍🍼 👼 🎅 🤶 🧑‍🎄 🦸 🦸‍♂️ 🦸‍♀️ 🦹 🦹‍♂️ 🦹‍♀️ 🧙 🧙‍♂️ 🧙‍♀️ 🧚 🧚‍♂️ 🧚‍♀️ 🧛 🧛‍♂️ 🧛‍♀️ 🧜 🧜‍♂️ 🧜‍♀️ 🧝 🧝‍♂️ 🧝‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆 💆‍♂️ 💆‍♀️ 💇 💇‍♂️ 💇‍♀️ 🚶 🚶‍♂️ 🚶‍♀️ 🧍 🧍‍♂️ 🧍‍♀️ 🧎 🧎‍♂️ 🧎‍♀️ 🧑‍🦯 👨‍🦯 👩‍🦯 🧑‍🦼 👨‍🦼 👩‍🦼 🧑‍🦽 👨‍🦽 👩‍🦽 🏃 🏃‍♂️ 🏃‍♀️ 💃 🕺 🕴️ 👯 👯‍♂️ 👯‍♀️ 🧖 🧖‍♂️ 🧖‍♀️ 🧗 🧗‍♂️ 🧗‍♀️ 🤺 🏇 ⛷️ 🏂 🏌️ 🏌️‍♂️ 🏌️‍♀️ 🏄 🏄‍♂️ 🏄‍♀️ 🚣 🚣‍♂️ 🚣‍♀️ 🏊 🏊‍♂️ 🏊‍♀️ ⛹️ ⛹️‍♂️ ⛹️‍♀️ 🏋️ 🏋️‍♂️ 🏋️‍♀️ 🚴 🚴‍♂️ 🚴‍♀️ 🚵 🚵‍♂️ 🚵‍♀️ 🤸 🤸‍♂️ 🤸‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽 🤽‍♂️ 🤽‍♀️ 🤾 🤾‍♂️ 🤾‍♀️ 🤹 🤹‍♂️ 🤹‍♀️ 🧘 🧘‍♂️ 🧘‍♀️ 🛀 🛌 🧑‍🤝‍🧑 👭 👫 👬 💏 👩‍❤️‍💋‍👨 👨‍❤️‍💋‍👨 👩‍❤️‍💋‍👩 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 👪 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👣"], ["동물", "🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄"], ["음식", "🍇 🍈 🍉 🍊 🍋 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🦀 🦞 🦐 🦑 🦪 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺"], ["활동", "🎃 🎄 🎆 🎇 🧨 ✨ 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🧧 🎀 🎁 🎗️ 🎟️ 🎫 🎖️ 🏆 🏅 🥇 🥈 🥉 ⚽ ⚾ 🥎 🏀 🏐 🏈 🏉 🎾 🥏 🎳 🏏 🏑 🏒 🥍 🏓 🏸 🥊 🥋 🥅 ⛳ ⛸️ 🎣 🤿 🎽 🎿 🛷 🥌 🎯 🪀 🪁 🔫 🎱 🔮 🪄 🎮 🕹️ 🎰 🎲 🧩 🧸 🪅 🪩 🪆 ♠️ ♥️ ♦️ ♣️ ♟️ 🃏 🀄 🎴 🎭 🖼️ 🎨 🧵 🪡 🧶 🪢"], ["장소", "🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊"], ["물건", "👓 🕶️ 🥽 🥼 🦺 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 🪭 👛 👜 👝 🛍️ 🎒 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 🪮 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 📿 💄 💍 💎 🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕 🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻 🎷 🪗 🎸 🎹 🎺 🎻 🪕 🥁 🪘 🪇 🪈 📱 📲 ☎️ 📞 📟 📠 🔋 🪫 🔌 💻 🖥️ 🖨️ ⌨️ 🖱️ 🖲️ 💽 💾 💿 📀 🧮 🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 💡 🔦 🏮 🪔 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞️ 📑 🔖 🏷️ 💰 🪙 💴 💵 💶 💷 💸 💳 🧾 💹 ✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 💣 🪃 🏹 🛡️ 🪚 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️ 🪝 🧰 🧲 🪜 ⚗️ 🧪 🧫 🧬 🔬 🔭 📡 💉 🩸 💊 🩹 🩼 🩺 🩻 🚪 🛗 🪞 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪤 🪒 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🫧 🪥 🧽 🧯 🛒 🚬 ⚰️ 🪦 ⚱️ 🧿 🪬 🗿 🪧 🪪"], ["기호", "🏧 🚮 🚰 ♿ 🚹 🚺 🚻 🚼 🚾 🛂 🛃 🛄 🛅 ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞 ☢️ ☣️ ⬆️ ↗️ ➡️ ↘️ ⬇️ ↙️ ⬅️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 🛐 ⚛️ 🕉️ ✡️ ☸️ ☯️ ✝️ ☦️ ☪️ ☮️ 🕎 🔯 🪯 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ⛎ 🔀 🔁 🔂 ▶️ ⏩ ⏭️ ⏯️ ◀️ ⏪ ⏮️ 🔼 ⏫ 🔽 ⏬ ⏸️ ⏹️ ⏺️ ⏏️ 🎦 🔅 🔆 📶 🛜 📳 📴 ♀️ ♂️ ⚧️ ✖️ ➕ ➖ ➗ 🟰 ♾️ ‼️ ⁉️ ❓ ❔ ❕ ❗ 〰️ 💱 💲 ⚕️ ♻️ ⚜️ 🔱 📛 🔰 ⭕ ✅ ☑️ ✔️ ❌ ❎ ➰ ➿ 〽️ ✳️ ✴️ ❇️ ©️ ®️ ™️ 🔟 🔠 🔡 🔢 🔣 🔤 🅰️ 🆎 🅱️ 🆑 🆒 🆓 🆔 Ⓜ️ 🆕 🆖 🅾️ 🆗 🅿️ 🆘 🆙 🆚 🈁 🈂️ 🈷️ 🈶 🈯 🉐 🈹 🈚 🈲 🉑 🈸 🈴 🈳 ㊗️ ㊙️ 🈺 🈵 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ ◼️ ◻️ ◾ ◽ ▪️ ▫️ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🔳 🔲"], ["깃발", "🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼"]].map(c => [c[0], c[1].split(' ')]));
@@ -1084,8 +1119,8 @@ function dyRx(r) { const wrap = hh('div', 'dy-rxw'), grid = hh('div', 'dy-rx'), 
   wrap.appendChild(grid); wrap.appendChild(cats); wrap.appendChild(add); wrap.appendChild(inp); wrap.appendChild(msg); say(); draw(); return wrap; }
 function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), sign = hh('div', 'dy-s', ''), tools = hh('div', 'dy-tools'), box = hh('div', 'dy-b'), q = hh('input'); let viewing = false;
   q.type = 'search'; q.className = 'dy-q'; q.placeholder = '캐 이름 검색'; q.setAttribute('aria-label', '글 검색'); q.autocomplete = 'off'; q.addEventListener('input', () => { dQ = q.value; rows(); });
-  wb.appendChild(tabs); wb.appendChild(sign); wb.appendChild(tools); wb.appendChild(box);
-  const head = on => { tabs.style.display = sign.style.display = tools.style.display = on ? '' : 'none'; viewing = !on; };
+  const mail = hh('div', 'lb-w'); wb.appendChild(tabs); wb.appendChild(sign); wb.appendChild(mail); wb.appendChild(tools); wb.appendChild(box);
+  const head = on => { tabs.style.display = sign.style.display = tools.style.display = mail.style.display = on ? '' : 'none'; viewing = !on; };
   const rows = () => { const T = dyTab(dTab), kw = T.search ? dQ.replace(/\s+/g, ' ').trim().toLowerCase() : '', pinId = (CF.pin || {})[dTab] || '';
     const L = DIARY.filter(r => r.tab === dTab && (!kw || r.text.toLowerCase().indexOf(kw) >= 0)).sort((a, b) => ((b.id === pinId) - (a.id === pinId)) || (b.t - a.t)); box.textContent = '';
     if (!L.length) box.appendChild(hh('p', 'pt-msg', kw ? '"' + dQ.trim() + '" 들어간 글 없음' : DLOADED || DIARY.length ? '아직 글이 없습니다.' : '불러오는 중...'));
@@ -1093,6 +1128,7 @@ function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), s
       if (r.id === pinId) b.appendChild(hh('span', 'dy-pin', '공지')); b.appendChild(hh('span', 'dy-d', dyStamp(r.t))); b.appendChild(hh('span', 'dy-h', r.text.split('\n')[0])); box.appendChild(b); }); };
   const list = () => { head(true); tabs.textContent = ''; DTABS.forEach(t => tabs.appendChild(mkBtn((t.k === dTab ? 'on' : '') + (t.k !== dTab && dyTabHot(t.k) ? ' new' : ''), t.name, () => { if (dTab === t.k) return; dTab = t.k; dQ = ''; q.value = ''; list(); })));
     const T = dyTab(dTab); sign.textContent = T.sign; if (isNew('d', '@' + dTab)) markSeen('d', '@' + dTab); dyGlance(dTab); refreshNew();
+    if (dTab === 'p') { if (mail._tab !== 'p') logBox(mail); } else mail.textContent = ''; mail._tab = dTab;
     tools.textContent = ''; if (T.search) { q.value = dQ; tools.appendChild(q); } if (ADMIN_PW) tools.appendChild(mkBtn('pt-b up', '글쓰기', () => write(null))); rows(); };
   const view = r => { head(false); box.textContent = ''; wb.scrollTop = 0; const nl = r.text.indexOf('\n'), body = hh('div', 'dy-vb'); box.appendChild(mkBtn('ch-bk', '← 목록으로', list)); box.appendChild(hh('div', 'dy-d', dyStamp(r.t))); box.appendChild(hh('h3', 'dy-vh', nl < 0 ? r.text : r.text.slice(0, nl)));
     if (nl < 0) body.appendChild(hh('p', 'pt-msg', '내용 없음')); else dyBody(body, r.text.slice(nl + 1)); box.appendChild(body);
@@ -1351,7 +1387,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218062254';
+const BUILD = '1218083217';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
