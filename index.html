@@ -39,6 +39,7 @@ button { font:inherit; color:inherit; }
 .top p { margin:0; font-size:13px; letter-spacing:.5em; padding-left:.5em; color:var(--dim); }
 </style>
 <header class="top">
+  <button type="button" class="bgm" id="bgm" aria-label="배경 음악 재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
   <h1 class="om" id="om" role="button" tabindex="0" aria-label="옴. 누르면 안내문이 열립니다"><svg viewBox="-15 -707 915 771" aria-hidden="true"><path transform="scale(1 -1)" d="M705 625Q676 586 636 556Q599 583 567 625Q596 666 636 695Q677 665 705 625ZM885 93Q885 39 829 39Q798 39 776.0 16.5Q754 -6 754 -37Q754 -52 742 -52Q717 -52 683.0 -17.0Q649 18 649 44Q649 84 677.0 114.0Q705 144 748 144Q762 144 771.0 152.5Q780 161 780 174Q780 182 779 185Q745 201 698 201Q603 201 477 94Q479 76 479 69Q479 19 450.5 -16.5Q422 -52 375 -52Q188 -52 35 93Q-3 128 -3 154Q-3 166 9 166Q24 166 47.0 148.0Q70 130 94.5 109.0Q119 88 172.0 70.0Q225 52 294 52Q329 52 351.5 81.0Q374 110 374 150Q374 178 363 198Q344 211 312 217Q259 187 196 187Q168 187 134.5 222.0Q101 257 101 280Q101 291 112 291H115Q177 291 235.5 330.0Q294 369 294 420Q294 427 236 427Q201 427 166.5 421.0Q132 415 112.0 409.0Q92 403 90 403Q66 403 31.5 438.0Q-3 473 -3 496Q-3 505 4 507Q82 532 155 532Q243 532 306 487Q341 461 370.0 422.0Q399 383 399 339Q399 300 368 261Q392 243 412 220Q522 306 617 306Q714 306 791 243Q828 215 856.5 173.5Q885 132 885 93ZM888 530Q888 473 844.5 423.5Q801 374 739 374Q626 374 529.0 450.0Q432 526 390 622Q386 631 386 638Q386 650 398 650Q420 650 448.5 622.5Q477 595 487 573Q517 502 607 484Q634 479 658 479Q705 479 744.0 520.5Q783 562 783 611Q783 620 781.5 628.0Q780 636 780 638Q780 650 792 650Q815 650 846.5 618.5Q878 587 884 564Q888 548 888 530Z"/></svg></h1>
   <p>봉덕스님</p>
 </header>
@@ -46,7 +47,7 @@ button { font:inherit; color:inherit; }
 <style>
 .stage { width:100%; max-width:1180px; margin:0 auto; }
 .stage svg { margin:0 auto; }
-.stage svg { display:block; width:100%; height:auto; max-height:max(420px, calc(100vh - 268px)); overflow:visible; -webkit-user-select:none; user-select:none; }
+.stage svg { display:block; width:100%; height:auto; max-height:max(420px, calc(100vh - 322px)); overflow:visible; -webkit-user-select:none; user-select:none; }
 .stage image { pointer-events:none; -webkit-user-drag:none; }
 .hand { cursor:pointer; outline:none; }
 #pray { outline:none; }
@@ -440,6 +441,12 @@ body.admin .admchip { display:block; }
 
 .mid.long { font-size:44px; letter-spacing:.02em; }
 body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
+
+.bgm { width:46px; height:46px; padding:6px; margin-bottom:0; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.bgm svg { display:block; width:100%; height:100%; fill:#fff; opacity:.8; transition:opacity .2s, filter .2s; }
+.bgm:hover svg, .bgm:focus-visible svg { opacity:1; filter:drop-shadow(0 0 5px rgba(255,255,255,.85)); }
+.bgm.on svg { opacity:1; filter:drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+body.busy #bgm { pointer-events:auto; }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -1312,9 +1319,9 @@ mq.addEventListener('change', fit); fit(); drawLabs();
 
 const veil = document.getElementById('veil'), wt = document.getElementById('wt'), ws = document.getElementById('ws'), wb = document.getElementById('wb'), wx = document.getElementById('wx');
 function mark() { paint(); showMid(); handEls.forEach((g, i) => g.classList.toggle('on', i === cur)); btnEls.forEach((b, i) => b.classList.toggle('on', i === cur)); }
-function open(i) { back = document.activeElement; cur = i; const m = i === -2 ? ADMIN : i < 0 ? NOTICE : MENUS[i]; wt.textContent = m.n; ws.textContent = m.s; document.body.classList.toggle('wide', !!m.wide); veil.classList.toggle('wide', !!m.wide); if (m.build) m.build(wb); else wb.innerHTML = '<span class="tagx">예시 화면</span>' + m.b; if (i >= 0) menuSeen(m.n); veil.classList.add('open'); document.body.classList.add('open'); mark(); wb.scrollTop = 0; }
+function open(i) { back = document.activeElement; cur = i; bgmOpen(i); const m = i === -2 ? ADMIN : i < 0 ? NOTICE : MENUS[i]; wt.textContent = m.n; ws.textContent = m.s; document.body.classList.toggle('wide', !!m.wide); veil.classList.toggle('wide', !!m.wide); if (m.build) m.build(wb); else wb.innerHTML = '<span class="tagx">예시 화면</span>' + m.b; if (i >= 0) menuSeen(m.n); veil.classList.add('open'); document.body.classList.add('open'); mark(); wb.scrollTop = 0; }
 addEventListener('pointerdown', e => { if (armed >= 0 && !(e.target.closest && e.target.closest('.hand'))) { armed = -1; hot = -1; mark(); } });
-function shut() { armed = -1; hot = -1; veil.classList.remove('open'); document.body.classList.remove('open', 'wide'); cur = -1; mark(); if (back && back.focus) back.focus(); }
+function shut() { bgmShut(cur); armed = -1; hot = -1; veil.classList.remove('open'); document.body.classList.remove('open', 'wide'); cur = -1; mark(); if (back && back.focus) back.focus(); }
 document.getElementById('admchip').addEventListener('click', () => setAdmin(false));
 wx.addEventListener('click', shut); veil.addEventListener('click', e => { if (e.target === veil) shut(); });
 /* 가운데 합장한 손: 아무 표시 없는 숨은 문. 누르면 관리자 비번 창 */
@@ -1326,9 +1333,21 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && veil.classList.cont
 /* 시작: 지난번에 받아 둔 설정을 먼저 얹고, 서버에서 새로 받아와 다시 얹음 */
 try { applyCfg(lsGet('mb_cfg', null)); } catch (e) {}
 refreshNew(); loadCfg(); loadDiary();
+/* 배경 음악: 옴 위 단추로 켜고 끔. 브라우저가 들어오자마자 소리 내는 걸 막아서, 화면을 처음 누르는 순간 시작(끈 적 있는 사람은 안 틂).
+   플리를 열면 잠깐 멈추고, 플리를 닫으면 플리 노래를 끄고 배경 음악을 이어서 틂 */
+const BGM = new Audio('bgm.mp3'); BGM.loop = true; BGM.preload = 'none'; BGM.volume = .45;
+const bgmBtn = document.getElementById('bgm'); let bgmWant = lsGet('bd_bgm', 'on') !== 'off', bgmHold = false, bgmWas = false;
+const bgmDraw = () => { const on = !BGM.paused; bgmBtn.classList.toggle('on', on); bgmBtn.setAttribute('aria-label', on ? '배경 음악 멈춤' : '배경 음악 재생'); bgmBtn.querySelector('path').setAttribute('d', on ? 'M6 4h4.5v16H6zM13.5 4H18v16h-4.5z' : 'M7 4l13 8-13 8z'); };
+const bgmPlay = () => { if (bgmHold) return; try { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+BGM.addEventListener('play', bgmDraw); BGM.addEventListener('pause', bgmDraw);
+bgmBtn.addEventListener('click', () => { if (BGM.paused) { bgmWant = true; lsSet('bd_bgm', 'on'); bgmPlay(); } else { bgmWant = false; lsSet('bd_bgm', 'off'); BGM.pause(); } });
+const bgmFirst = e => { removeEventListener('click', bgmFirst, true); removeEventListener('keydown', bgmFirst, true); if (e.target && e.target.closest && e.target.closest('#bgm')) return; if (bgmWant && BGM.paused) { if (bgmHold) bgmWas = true; else bgmPlay(); } };
+addEventListener('click', bgmFirst, true); addEventListener('keydown', bgmFirst, true);
+function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.paused; bgmHold = true; BGM.pause(); } }
+function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218055418';
+const BUILD = '1218062021';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
