@@ -1321,6 +1321,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && veil.classList.cont
 /* 시작: 지난번에 받아 둔 설정을 먼저 얹고, 서버에서 새로 받아와 다시 얹음 */
 try { applyCfg(lsGet('mb_cfg', null)); } catch (e) {}
 refreshNew(); loadCfg(); loadDiary();
+/* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
+   서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
+const BUILD = '1218054511';
+(function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
+  fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
 </body>
 </html>
