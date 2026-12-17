@@ -529,7 +529,7 @@ function cfgSave(items, msgEl) { msgEl.textContent = '저장 중...';
   return gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(r => { if (!r || !r.ok) throw new Error('x'); applyCfg(items); cfgCache(items); refreshNew(); msgEl.textContent = '저장했습니다.'; return true; })
     .catch(() => { msgEl.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; return false; }); }
 
-/* 업데이트 로그: 날짜별 일지 + 고친 것 자동 줄. 버전은 날짜순으로 v1.0부터 0.1씩 */
+/* 업데이트 로그: 날짜별 일지 + 고친 것 자동 줄 */
 function autoLogText() { const L = ['v' + U.v + ' 업데이트  ' + (U.date || '')], cnt = [], real = l => (l || []).filter(x => String(x).charAt(0) !== '@').length;
   if (real(U.newChars)) cnt.push('캐릭터 ' + real(U.newChars) + '명'); if (real(U.newTrash)) cnt.push('폐기설정 ' + real(U.newTrash) + '개'); if (real(U.newSongs)) cnt.push('플리 ' + real(U.newSongs) + '곡');
   if (cnt.length) L.push('+ ' + cnt.join(' / ')); if ((U.updChars || []).length) L.push('+ 캐릭터칸 업데이트 ' + U.updChars.length + '개'); (U.notes || []).forEach(n => { L.push('+ ' + n); }); return L.join('\n'); }
@@ -542,7 +542,9 @@ function ulogAll() { const m = Object.assign({}, CF.ulogHist), mm = String(U.dat
     if (A.d) L.push('[구구절절] 업데이트!'); one('소개 수정', A.c); one('폐기설정 수정', A.t); return L.join('\n'); };
   Object.keys(CF.uauto).forEach(d => { if (/^\d{4}-\d\d-\d\d$/.test(d) && m[d] == null && au(d)) m[d] = ''; });
   const full = d => { const a = strip(m[d]), b = au(d); return a && b ? a + '\n' + b : a || b; };
-  return Object.keys(m).filter(d => full(d).replace(/\s/g, '')).sort().map((d, i) => ({ d, v: ((10 + i) / 10).toFixed(1), t: full(d) })).reverse(); }
+  /* 버전: 리뉴얼(2026-12-18) 전 기록은 v1.0부터, 리뉴얼한 날부터는 v2.1부터 0.1씩 */
+  const days = Object.keys(m).filter(d => full(d).replace(/\s/g, '')).sort(), oldN = days.filter(d => d < '2026-12-18').length;
+  return days.map((d, i) => ({ d, v: ((d < '2026-12-18' ? 10 + i : 21 + i - oldN) / 10).toFixed(1), t: full(d) })).reverse(); }
 const ulogToday = () => { const d = kstDay(); return CF.ulogs[d] != null ? CF.ulogs[d] : (CF.updlog && CF.updlogAt === d ? CF.updlog : ''); };
 const logKey = t => { let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) >>> 0; return 'log' + x; };
 const ulogSeenKey = () => { const L = ulogAll(); return L.length ? 'ulog:' + L[0].d + ':' + logKey(L[0].t) : ''; };
@@ -1326,7 +1328,7 @@ try { applyCfg(lsGet('mb_cfg', null)); } catch (e) {}
 refreshNew(); loadCfg(); loadDiary();
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218055028';
+const BUILD = '1218055418';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
