@@ -444,10 +444,10 @@ body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 
 .lb-w { margin:0 auto 20px; width:min(420px,100%); }
 .lb { text-align:center; }
-.lb-slot { display:block; width:100%; padding:13px 16px 12px; background:none; border:1px solid var(--red); color:var(--ink); cursor:pointer; box-shadow:0 0 10px rgba(224,48,30,.28), inset 0 0 14px rgba(224,48,30,.12); transition:box-shadow .25s; }
-.lb-slot:hover, .lb.open .lb-slot, .lb.got .lb-slot { box-shadow:0 0 16px rgba(224,48,30,.6), inset 0 0 18px rgba(224,48,30,.22); }
-.lb-t { display:block; font-family:var(--display); font-size:clamp(17px, 5vw, 21px); letter-spacing:.28em; text-indent:.28em; color:var(--red); }
-.lb-hole { display:block; width:62%; height:7px; margin:9px auto 8px; background:#000; border:1px solid #5a1a12; border-radius:4px; box-shadow:inset 0 2px 4px #000; }
+.lb-slot { display:block; width:100%; padding:13px 16px 12px; background:none; border:1px solid rgba(255,255,255,.85); color:var(--ink); cursor:pointer; box-shadow:0 0 10px rgba(255,255,255,.22), inset 0 0 14px rgba(255,255,255,.07); transition:box-shadow .25s; }
+.lb-slot:hover, .lb.open .lb-slot, .lb.got .lb-slot { box-shadow:0 0 16px rgba(255,255,255,.5), inset 0 0 18px rgba(255,255,255,.13); }
+.lb-t { display:block; font-family:var(--display); font-size:clamp(17px, 5vw, 21px); letter-spacing:.28em; text-indent:.28em; color:#fff; }
+.lb-hole { display:block; width:62%; height:7px; margin:9px auto 8px; background:#000; border:1px solid #55555c; border-radius:4px; box-shadow:inset 0 2px 4px #000; }
 .lb-s { display:block; font-size:clamp(11px, 3.2vw, 12.5px); color:var(--dim); letter-spacing:.04em; }
 .lb-f { display:none; flex-direction:column; gap:8px; margin:0 auto; width:88%; padding:14px 16px 12px; background:#131316; border:1px solid #2a2416; border-top:0; text-align:left; }
 .lb.open .lb-f { display:flex; animation:lbin .28s ease-out; }
@@ -1069,13 +1069,13 @@ function buildTrash(wb) { wb.textContent = ''; const box = hh('div', 'tr'); wb.a
 const LOGREQ = '[로그신청]';
 function logBox(wrap) { wrap.textContent = ''; const box = hh('div', 'lb'), slot = mkBtn('lb-slot', null, () => { const on = !box.classList.contains('open'); box.classList.toggle('open', on); slot.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { done.textContent = ''; try { ta.focus(); } catch (e) {} } });
   const f = hh('form', 'lb-f'), nm = hh('input'), ta = hh('textarea'), ok = hh('button', 'pt-b up', '넣기'), msg = hh('span', 'pt-msg', ''), done = hh('p', 'lb-done', ''), list = hh('div', 'gb-l'); let busy = false;
-  slot.setAttribute('aria-expanded', 'false'); slot.appendChild(hh('span', 'lb-t', '로그 신청함')); slot.appendChild(hh('span', 'lb-hole')); slot.appendChild(hh('span', 'lb-s', '보고 싶은 로그를 적어 넣어주세요'));
-  nm.type = 'text'; nm.maxLength = 12; nm.placeholder = '별명'; nm.setAttribute('aria-label', '별명'); nm.autocomplete = 'off'; ta.rows = 3; ta.maxLength = 240; ta.placeholder = '어떤 캐릭터의 어떤 로그가 보고 싶은지'; ta.setAttribute('aria-label', '신청할 로그'); ok.type = 'submit';
+  slot.setAttribute('aria-expanded', 'false'); slot.appendChild(hh('span', 'lb-t', '로그 신청함')); slot.appendChild(hh('span', 'lb-hole')); slot.appendChild(hh('span', 'lb-s', '보고싶은 로그의 캐릭터 이름을 넣어주세요'));
+  nm.type = 'text'; nm.maxLength = 12; nm.placeholder = '별명'; nm.setAttribute('aria-label', '별명'); nm.autocomplete = 'off'; ta.rows = 2; ta.maxLength = 240; ta.placeholder = '캐릭터 이름'; ta.setAttribute('aria-label', '보고싶은 로그의 캐릭터 이름'); ok.type = 'submit';
   const load = () => { if (!ADMIN_PW) return; list.textContent = ''; gbCall({ act: 'list', pw: ADMIN_PW }).then(r => { if (!r || !r.ok) return; const L = r.rows.filter(it => String(it.nick || '').indexOf(LOGREQ) === 0); list.textContent = '';
     const hd = hh('div', 'gal-h'); hd.appendChild(hh('b', null, '들어온 신청')); hd.appendChild(hh('small', null, L.length + '개')); list.appendChild(hd);
     L.forEach(it => { const row = hh('div', 'gb-r'); row.appendChild(hh('span', 'gb-d', qFmt(it.t))); row.appendChild(hh('b', null, String(it.nick).slice(LOGREQ.length).trim() || '이름 없는 방문자')); row.appendChild(hh('p', null, it.memo));
       row.appendChild(sureBtn('삭제', '진짜 삭제', b => { b.disabled = true; gbCall({ act: 'del', pw: ADMIN_PW, id: it.id }).then(load).catch(() => { b.disabled = false; b.textContent = '못 지움'; }); })); list.appendChild(row); }); }).catch(() => {}); };
-  f.addEventListener('submit', e => { e.preventDefault(); if (busy) return; const v = ta.value.trim(); if (!v) { msg.textContent = '신청할 로그를 적어주세요.'; return; } busy = true; ok.disabled = true; msg.textContent = '넣는 중...';
+  f.addEventListener('submit', e => { e.preventDefault(); if (busy) return; const v = ta.value.trim(); if (!v) { msg.textContent = '캐릭터 이름을 적어주세요.'; return; } busy = true; ok.disabled = true; msg.textContent = '넣는 중...';
     gbCall({ act: 'add', nick: (LOGREQ + ' ' + nm.value.trim().replace(/^(\s*\[[^\]]*\])+/, '')).trim(), memo: v }).then(r => { if (r && r.ok === false) throw new Error('x'); msg.textContent = ''; box.classList.add('sent');
       setTimeout(() => { ta.value = ''; box.classList.remove('open', 'sent'); slot.setAttribute('aria-expanded', 'false'); done.textContent = '제가 열심히 긁어오겠습니다.'; box.classList.add('got'); setTimeout(() => box.classList.remove('got'), 1600); load(); }, 620); })
       .catch(() => { msg.textContent = '넣지 못했습니다. 잠시 뒤에 다시 넣어주세요.'; }).then(() => { busy = false; ok.disabled = false; }); });
@@ -1387,7 +1387,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218083217';
+const BUILD = '1218083410';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
