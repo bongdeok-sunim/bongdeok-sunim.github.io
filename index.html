@@ -305,6 +305,11 @@ button { font:inherit; color:inherit; }
 .dy-img img { display:block; max-width:100%; height:auto; pointer-events:none; -webkit-user-drag:none; -webkit-touch-callout:none; }
 .dy-rxw { margin-top:30px; }
 .dy-rxw .dy-rx { margin-top:0; }
+.dy-e { border:0; padding:3px 6px; }
+.tr-top { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:12px; }
+.tr-top .dy-q { text-align:left; width:min(200px,100%); }
+.tr-top .tr-n { margin:0; }
+.dy-e.on { color:var(--jade); text-shadow:0 0 10px rgba(111,201,166,.8); }
 .dy-rxw .dy-add { display:flex; flex-wrap:wrap; margin:12px 0 8px; gap:0; }
 .dy-add button.on { opacity:1; filter:drop-shadow(0 0 5px var(--jade)); }
 .dy-in { display:block; text-align:left; margin-bottom:6px; }
@@ -996,9 +1001,12 @@ function qnaView(sub, say, it, r, pw) { sub.textContent = ''; say.textContent = 
 /* 폐기설정: '이름_폐기설정.txt'. 고친 건 NEW가 붙어 맨 위로. 글은 쓴 그대로 */
 function buildTrash(wb) { wb.textContent = ''; const box = hh('div', 'tr'); wb.appendChild(box);
   const nameEl = (p, n) => { p.appendChild(hh('span', 'tr-a', n)); p.appendChild(hh('span', 'tr-x', '_')); p.appendChild(hh('span', 'tr-a', '폐기설정')); p.appendChild(hh('span', 'tr-x', '.txt')); };
-  const list = () => { box.textContent = ''; const tU = U.tUp || {}, names = trashNames().sort((a, b) => a.localeCompare(b, 'ko')).sort((a, b) => (isNew('t', b) - isNew('t', a)) || (isNew('t', a) ? (tU[b] || 0) - (tU[a] || 0) : 0));
-    box.appendChild(hh('div', 'tr-n', '항목 ' + names.length + '개')); names.forEach(n => { const b = mkBtn('tr-r' + (isNew('t', n) ? ' new' : '') + (TNOTES[n] ? '' : ' empty'), null, () => { markSeen('t', n); refreshNew(); view(n); }); nameEl(b, n); box.appendChild(b); }); };
-  const view = n => { box.textContent = ''; wb.scrollTop = 0; box.appendChild(mkBtn('ch-bk', '← 목록으로', list)); const t = hh('div', 'tr-h'); nameEl(t, n); box.appendChild(t); const p = hh('p', 'letter', TNOTES[n] || '아직 버린 설정이 없습니다.'); box.appendChild(p);
+  const q = hh('input'); q.type = 'search'; q.className = 'dy-q'; q.id = 'tr-q'; q.placeholder = '이름 검색'; q.maxLength = 20; q.setAttribute('aria-label', '폐기설정 이름 검색'); q.autocomplete = 'off'; let kw = '';
+  q.addEventListener('input', () => { kw = q.value; list(true); });
+  const list = keep => { box.textContent = ''; const tU = U.tUp || {}, k = kw.replace(/\s/g, '').toLowerCase(), all = trashNames(), names = all.filter(n => !k || n.replace(/\s/g, '').toLowerCase().indexOf(k) >= 0).sort((a, b) => a.localeCompare(b, 'ko')).sort((a, b) => (isNew('t', b) - isNew('t', a)) || (isNew('t', a) ? (tU[b] || 0) - (tU[a] || 0) : 0));
+    const top = hh('div', 'tr-top'); top.appendChild(q); top.appendChild(hh('span', 'tr-n', k ? (names.length ? '검색 결과 ' + names.length + '개' : '검색 결과가 없습니다.') : '항목 ' + all.length + '개')); box.appendChild(top); if (keep) { try { q.focus(); } catch (e) {} }
+    names.forEach(n => { const b = mkBtn('tr-r' + (isNew('t', n) ? ' new' : '') + (TNOTES[n] ? '' : ' empty'), null, () => { markSeen('t', n); refreshNew(); view(n); }); nameEl(b, n); box.appendChild(b); }); };
+  const view = n => { box.textContent = ''; wb.scrollTop = 0; box.appendChild(mkBtn('ch-bk', '← 목록으로', () => list())); const t = hh('div', 'tr-h'); nameEl(t, n); box.appendChild(t); const p = hh('p', 'letter', TNOTES[n] || '아직 버린 설정이 없습니다.'); box.appendChild(p);
     if (ADMIN_PW) { const f = hh('div', 'fm'), ta = hh('textarea'), msg = hh('span', 'pt-msg', ''), row = hh('div', 'fm-r'); ta.rows = 8; ta.maxLength = 5800; ta.value = TNOTES[n] || ''; ta.setAttribute('aria-label', n + ' 폐기설정'); f.appendChild(hh('label', null, '고치기 (쓴 그대로 저장됨)')); f.appendChild(ta); row.appendChild(msg);
       row.appendChild(mkBtn('pt-b up', '저장', () => { const it = {}; it['t:' + n] = ta.value.replace(/\s+$/, ''); cfgSave(it, msg).then(ok => { if (ok) p.textContent = TNOTES[n] || '아직 버린 설정이 없습니다.'; }); })); f.appendChild(row); box.appendChild(f); } };
   list(); }
