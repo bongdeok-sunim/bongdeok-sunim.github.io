@@ -440,6 +440,7 @@ body.admin .admchip { display:block; }
 .stage { transform-origin:50% 100%; }
 .stage.bowing { animation:bow 1s ease-in-out; }
 .mid.long { font-size:44px; letter-spacing:.02em; }
+body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 @keyframes bow { 0%,100% { transform:perspective(900px) rotateX(0) translateY(0) scaleY(1); } 50% { transform:perspective(900px) rotateX(62deg) translateY(9%) scaleY(.82); } }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
@@ -1216,7 +1217,9 @@ addEventListener('pagehide', () => { const n = Math.min(200, MT.pend); if (!n) r
 /*BOW*/
 /* 108배 대신 해드림: 불상이 앞으로 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠. 가운데에 몇 배째인지 뜸 */
 function bow108() { const st = document.querySelector('.stage'), mid = document.getElementById('mid'); if (st._bow) return; st._bow = 1; let n = 0;
-  const end = () => { st._bow = 0; st.classList.remove('bowing'); st.style.animationDuration = ''; mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long'); if (hot < 0 && cur < 0) mid.classList.remove('show'); }, 4200); };
+  /* 절하는 동안은 손·옴을 눌러도 반응 안 함(가운데 글씨가 메뉴 이름으로 덮이지 않게). 끝 인사가 사라질 때 풀림 */
+  document.body.classList.add('busy'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} hot = -1; armed = -1; handEls.forEach(g => g.classList.remove('on'));
+  const end = () => { st._bow = 0; st.classList.remove('bowing'); st.style.animationDuration = ''; mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long', 'show'); document.body.classList.remove('busy'); }, 4200); };
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) { end(); return; }
   const one = () => { n++; const d = 1100 + n * 250; /* 갈수록 힘들어서 느려짐 */ mid.classList.remove('long'); mid.textContent = n + '배'; mid.classList.add('show'); st.style.animationDuration = d + 'ms'; st.classList.remove('bowing'); void st.offsetWidth; st.classList.add('bowing'); setTimeout(() => { if (n >= 3) end(); else one(); }, d + 150); };
   one(); }
@@ -1263,7 +1266,7 @@ const GLOW = [[158,74,165,405],[240,68,153,350],[55,231,278,317],[-16,422,295,17
 const NEWS = {};
 const hands = document.getElementById('hands'), labs = document.getElementById('labs'), cap = document.getElementById('cap'), menu = document.getElementById('menu');
 const HINT = cap.textContent, handEls = [], btnEls = []; let labEls = [], hot = -1, cur = -1, back = null, LAB = 4, armed = -1;
-const mid = document.getElementById('mid'), showMid = () => { const k = hot >= 0 ? hot : cur; if (k >= 0) mid.textContent = MENUS[k].n; mid.classList.toggle('show', LAB === 4 && k >= 0); };
+const mid = document.getElementById('mid'), showMid = () => { if (document.body.classList.contains('busy')) return; const k = hot >= 0 ? hot : cur; if (k >= 0) mid.textContent = MENUS[k].n; mid.classList.toggle('show', LAB === 4 && k >= 0); };
 const paint = () => labEls.forEach((l, i) => l && l.classList.toggle('hot', i === hot || i === cur));
 MENUS.forEach((m, i) => {
   const p = SPOT[i], g = el('g', { class: 'hand', tabindex: 0, role: 'button', 'aria-label': m.n + ' 열기' }, hands);
