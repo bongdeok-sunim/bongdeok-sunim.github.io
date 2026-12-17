@@ -414,6 +414,32 @@ body.admin .admchip { display:block; }
 .rows li small { color:var(--dim); font-size:12px; white-space:nowrap; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
 .chips span { border:1px solid var(--gold-lo); padding:4px 10px; font-size:13.5px; }
+
+.dy-cats { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:16px; }
+.dy-cats button { background:none; border:0; padding:2px 0; font-size:13px; color:var(--dim); cursor:pointer; }
+.dy-cats button.on { color:var(--jade); }
+.dy-rxw .dy-add { max-height:150px; overflow-y:auto; margin-top:8px; }
+.pl-w { margin-top:10px; font-family:var(--display); font-size:clamp(17px, 5.4vw, 24px); color:var(--jade); line-height:1.4; }
+/* 좁은 화면: 메뉴 안의 작은 제목들이 한 줄에 들어가게 화면 폭에 맞춰 글씨가 줄어듦(컴퓨터에선 원래 크기 그대로) */
+.hp-say { font-size:clamp(19px, 6.4vw, 34px); }
+.hp-list button { font-size:clamp(16px, 4.8vw, 21px); }
+.hp-lotus { font-size:clamp(24px, 7.4vw, 34px); }
+.mate { font-size:clamp(26px, 8.6vw, 44px); }
+.mate-s { font-size:clamp(12.5px, 3.9vw, 16px); }
+.gh-n { font-size:clamp(16px, 5vw, 22px); }
+.gh-c { font-size:clamp(11.5px, 3.5vw, 14px); }
+.tr-h { font-size:clamp(15px, 4.9vw, 24px); }
+.tr-r { font-size:clamp(13px, 3.9vw, 15.5px); }
+.ul-h { font-size:clamp(16px, 4.8vw, 20px); }
+.chv-t h3 { font-size:clamp(24px, 7.4vw, 34px); }
+.dy-vh { font-size:clamp(19px, 6vw, 28px); }
+.dy-t button { font-size:clamp(15px, 4.6vw, 22px); }
+.dy-s { font-size:clamp(11px, 3.2vw, 13px); }
+.pl-now { font-size:clamp(11px, 3.2vw, 13px); }
+@media (max-width:680px) { .dy-t { gap:6px 18px; } .hp-list { gap:8px 20px; } .hp-say, .mate-s, .gh-n, .gh-c, .dy-s, .pl-now, .tr-h { white-space:nowrap; } }
+.stage { transform-origin:50% 100%; }
+.stage.bowing { animation:bow 1s ease-in-out; }
+@keyframes bow { 0%,100% { transform:perspective(900px) rotateX(0) translateY(0) scaleY(1); } 50% { transform:perspective(900px) rotateX(62deg) translateY(9%) scaleY(.82); } }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -1013,6 +1039,8 @@ function buildTrash(wb) { wb.textContent = ''; const box = hh('div', 'tr'); wb.a
 
 /* 구구절절: 위에 세 칸(글자만), 그 밑에 한 줄 소개, 그 밑에 글 목록. 글을 누르면 본문·사진·스티커 */
 const RX_SET = ['❤️', '🖤', '🤍', '💛', '🫶', '😂', '🤣', '😭', '🥹', '😍', '🥰', '😳', '🫠', '😱', '🤔', '🤤', '👍', '👏', '🙏', '👀', '🔥', '✨', '💯', '💦', '🐧', '🐬', '🐋', '🕊️', '🪷'], RX_MAX = 3;
+const RX_CATS = [['자주', RX_SET]].concat([["표정", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤"], ["사람", "👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 🫷 🫸 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 🧔‍♂️ 🧔‍♀️ 👨‍🦰 👨‍🦱 👨‍🦳 👨‍🦲 👩 👩‍🦰 🧑‍🦰 👩‍🦱 🧑‍🦱 👩‍🦳 🧑‍🦳 👩‍🦲 🧑‍🦲 👱‍♀️ 👱‍♂️ 🧓 👴 👵 🙍 🙍‍♂️ 🙍‍♀️ 🙎 🙎‍♂️ 🙎‍♀️ 🙅 🙅‍♂️ 🙅‍♀️ 🙆 🙆‍♂️ 🙆‍♀️ 💁 💁‍♂️ 💁‍♀️ 🙋 🙋‍♂️ 🙋‍♀️ 🧏 🧏‍♂️ 🧏‍♀️ 🙇 🙇‍♂️ 🙇‍♀️ 🤦 🤦‍♂️ 🤦‍♀️ 🤷 🤷‍♂️ 🤷‍♀️ 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🧑‍🎓 👨‍🎓 👩‍🎓 🧑‍🏫 👨‍🏫 👩‍🏫 🧑‍⚖️ 👨‍⚖️ 👩‍⚖️ 🧑‍🌾 👨‍🌾 👩‍🌾 🧑‍🍳 👨‍🍳 👩‍🍳 🧑‍🔧 👨‍🔧 👩‍🔧 🧑‍🏭 👨‍🏭 👩‍🏭 🧑‍💼 👨‍💼 👩‍💼 🧑‍🔬 👨‍🔬 👩‍🔬 🧑‍💻 👨‍💻 👩‍💻 🧑‍🎤 👨‍🎤 👩‍🎤 🧑‍🎨 👨‍🎨 👩‍🎨 🧑‍✈️ 👨‍✈️ 👩‍✈️ 🧑‍🚀 👨‍🚀 👩‍🚀 🧑‍🚒 👨‍🚒 👩‍🚒 👮 👮‍♂️ 👮‍♀️ 🕵️ 🕵️‍♂️ 🕵️‍♀️ 💂 💂‍♂️ 💂‍♀️ 🥷 👷 👷‍♂️ 👷‍♀️ 🫅 🤴 👸 👳 👳‍♂️ 👳‍♀️ 👲 🧕 🤵 🤵‍♂️ 🤵‍♀️ 👰 👰‍♂️ 👰‍♀️ 🤰 🫃 🫄 🤱 👩‍🍼 👨‍🍼 🧑‍🍼 👼 🎅 🤶 🧑‍🎄 🦸 🦸‍♂️ 🦸‍♀️ 🦹 🦹‍♂️ 🦹‍♀️ 🧙 🧙‍♂️ 🧙‍♀️ 🧚 🧚‍♂️ 🧚‍♀️ 🧛 🧛‍♂️ 🧛‍♀️ 🧜 🧜‍♂️ 🧜‍♀️ 🧝 🧝‍♂️ 🧝‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆 💆‍♂️ 💆‍♀️ 💇 💇‍♂️ 💇‍♀️ 🚶 🚶‍♂️ 🚶‍♀️ 🧍 🧍‍♂️ 🧍‍♀️ 🧎 🧎‍♂️ 🧎‍♀️ 🧑‍🦯 👨‍🦯 👩‍🦯 🧑‍🦼 👨‍🦼 👩‍🦼 🧑‍🦽 👨‍🦽 👩‍🦽 🏃 🏃‍♂️ 🏃‍♀️ 💃 🕺 🕴️ 👯 👯‍♂️ 👯‍♀️ 🧖 🧖‍♂️ 🧖‍♀️ 🧗 🧗‍♂️ 🧗‍♀️ 🤺 🏇 ⛷️ 🏂 🏌️ 🏌️‍♂️ 🏌️‍♀️ 🏄 🏄‍♂️ 🏄‍♀️ 🚣 🚣‍♂️ 🚣‍♀️ 🏊 🏊‍♂️ 🏊‍♀️ ⛹️ ⛹️‍♂️ ⛹️‍♀️ 🏋️ 🏋️‍♂️ 🏋️‍♀️ 🚴 🚴‍♂️ 🚴‍♀️ 🚵 🚵‍♂️ 🚵‍♀️ 🤸 🤸‍♂️ 🤸‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽 🤽‍♂️ 🤽‍♀️ 🤾 🤾‍♂️ 🤾‍♀️ 🤹 🤹‍♂️ 🤹‍♀️ 🧘 🧘‍♂️ 🧘‍♀️ 🛀 🛌 🧑‍🤝‍🧑 👭 👫 👬 💏 👩‍❤️‍💋‍👨 👨‍❤️‍💋‍👨 👩‍❤️‍💋‍👩 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 👪 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👣"], ["동물", "🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄"], ["음식", "🍇 🍈 🍉 🍊 🍋 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🦀 🦞 🦐 🦑 🦪 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺"], ["활동", "🎃 🎄 🎆 🎇 🧨 ✨ 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🧧 🎀 🎁 🎗️ 🎟️ 🎫 🎖️ 🏆 🏅 🥇 🥈 🥉 ⚽ ⚾ 🥎 🏀 🏐 🏈 🏉 🎾 🥏 🎳 🏏 🏑 🏒 🥍 🏓 🏸 🥊 🥋 🥅 ⛳ ⛸️ 🎣 🤿 🎽 🎿 🛷 🥌 🎯 🪀 🪁 🔫 🎱 🔮 🪄 🎮 🕹️ 🎰 🎲 🧩 🧸 🪅 🪩 🪆 ♠️ ♥️ ♦️ ♣️ ♟️ 🃏 🀄 🎴 🎭 🖼️ 🎨 🧵 🪡 🧶 🪢"], ["장소", "🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊"], ["물건", "👓 🕶️ 🥽 🥼 🦺 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 🪭 👛 👜 👝 🛍️ 🎒 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 🪮 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 📿 💄 💍 💎 🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕 🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻 🎷 🪗 🎸 🎹 🎺 🎻 🪕 🥁 🪘 🪇 🪈 📱 📲 ☎️ 📞 📟 📠 🔋 🪫 🔌 💻 🖥️ 🖨️ ⌨️ 🖱️ 🖲️ 💽 💾 💿 📀 🧮 🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 💡 🔦 🏮 🪔 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞️ 📑 🔖 🏷️ 💰 🪙 💴 💵 💶 💷 💸 💳 🧾 💹 ✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 💣 🪃 🏹 🛡️ 🪚 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️ 🪝 🧰 🧲 🪜 ⚗️ 🧪 🧫 🧬 🔬 🔭 📡 💉 🩸 💊 🩹 🩼 🩺 🩻 🚪 🛗 🪞 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪤 🪒 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🫧 🪥 🧽 🧯 🛒 🚬 ⚰️ 🪦 ⚱️ 🧿 🪬 🗿 🪧 🪪"], ["기호", "🏧 🚮 🚰 ♿ 🚹 🚺 🚻 🚼 🚾 🛂 🛃 🛄 🛅 ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞 ☢️ ☣️ ⬆️ ↗️ ➡️ ↘️ ⬇️ ↙️ ⬅️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 🛐 ⚛️ 🕉️ ✡️ ☸️ ☯️ ✝️ ☦️ ☪️ ☮️ 🕎 🔯 🪯 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ⛎ 🔀 🔁 🔂 ▶️ ⏩ ⏭️ ⏯️ ◀️ ⏪ ⏮️ 🔼 ⏫ 🔽 ⏬ ⏸️ ⏹️ ⏺️ ⏏️ 🎦 🔅 🔆 📶 🛜 📳 📴 ♀️ ♂️ ⚧️ ✖️ ➕ ➖ ➗ 🟰 ♾️ ‼️ ⁉️ ❓ ❔ ❕ ❗ 〰️ 💱 💲 ⚕️ ♻️ ⚜️ 🔱 📛 🔰 ⭕ ✅ ☑️ ✔️ ❌ ❎ ➰ ➿ 〽️ ✳️ ✴️ ❇️ ©️ ®️ ™️ 🔟 🔠 🔡 🔢 🔣 🔤 🅰️ 🆎 🅱️ 🆑 🆒 🆓 🆔 Ⓜ️ 🆕 🆖 🅾️ 🆗 🅿️ 🆘 🆙 🆚 🈁 🈂️ 🈷️ 🈶 🈯 🉐 🈹 🈚 🈲 🉑 🈸 🈴 🈳 ㊗️ ㊙️ 🈺 🈵 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ ◼️ ◻️ ◾ ◽ ▪️ ▫️ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🔳 🔲"], ["깃발", "🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼"]].map(c => [c[0], c[1].split(' ')]));
+let RX_CAT = 0;
 let RX_MINE = lsGet('mb_rx', {}) || {};
 const rxOk = e => { try { return !!e && e.length <= 12 && !/[\p{L}\p{N}\u0000- ]/u.test(e) && /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(e); } catch (x) { return false; } };
 const rxSplit = s => { try { return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment); } catch (e) { return [s]; } };
@@ -1038,11 +1066,13 @@ function dyRx(r) { const wrap = hh('div', 'dy-rxw'), grid = hh('div', 'dy-rx'), 
   const tog = (e, addOnly) => { const on = mine().indexOf(e) < 0; if (!on && addOnly) { say('이미 박은 스티커임'); return; } if (on && mine().length >= RX_MAX) { say(RX_MAX + '개까지임. 하나 빼고 박으셈'); return; } bump(e, on); say(); draw(); pend++;
     chain = chain.then(() => gbCall({ act: 'dreact', id: r.id, e, cid: RX_CID, on: on ? '1' : '0' })).then(res => { pend--; if (res && res.ok) { if (!pend && res.rx) { r.rx = res.rx; draw(); } return; } bump(e, !on); if (!pend && res && res.rx) r.rx = res.rx;
       say(res && res.err === 'max' ? '한 글에 ' + RX_MAX + '개까지임' : res && res.err === 'full' ? '이 글은 스티커가 꽉 참' : res && res.err === 'none' ? '지워진 글임' : res && res.err === 'bad' ? '이모지만 입력가능!' : '실패함. 다시 눌러보셈'); draw(); }).catch(() => { pend--; bump(e, !on); say('연결 실패. 다시 눌러보셈'); draw(); }); };
-  RX_SET.forEach(e => { const b = mkBtn(null, e, () => tog(e)); b._e = e; b.setAttribute('aria-label', e + ' 스티커'); add.appendChild(b); });
+  /* 스티커 고르는 칸: 위에 분류, 아래에 그 분류의 이모지 전부(길면 그 칸 안에서 스크롤) */
+  const cats = hh('div', 'dy-cats'), fill = () => { add.textContent = ''; add.scrollTop = 0; RX_CATS[RX_CAT][1].forEach(e => { const b = mkBtn(mine().indexOf(e) >= 0 ? 'on' : null, e, () => tog(e)); b._e = e; b.setAttribute('aria-label', e + ' 스티커'); add.appendChild(b); }); Array.prototype.forEach.call(cats.children, (c, i) => c.classList.toggle('on', i === RX_CAT)); };
+  RX_CATS.forEach((c, i) => cats.appendChild(mkBtn(null, c[0], () => { RX_CAT = i; fill(); }))); fill();
   const inp = hh('input'); inp.type = 'text'; inp.className = 'dy-in'; inp.placeholder = '다른 이모지 직접 입력'; inp.setAttribute('aria-label', '이모지 직접 입력'); inp.autocomplete = 'off';
   const take = () => { const v = inp.value.replace(/\s/g, ''); if (!v) return; inp.value = ''; const segs = rxSplit(v), good = segs.filter(rxOk); if (good.length < segs.length) say('이모지만 입력가능!'); good.forEach(e => tog(e, true)); };
   inp.addEventListener('input', ev => { if (ev.isComposing) return; take(); }); inp.addEventListener('compositionend', () => setTimeout(take, 0));
-  wrap.appendChild(grid); wrap.appendChild(add); wrap.appendChild(inp); wrap.appendChild(msg); say(); draw(); return wrap; }
+  wrap.appendChild(grid); wrap.appendChild(cats); wrap.appendChild(add); wrap.appendChild(inp); wrap.appendChild(msg); say(); draw(); return wrap; }
 function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), sign = hh('div', 'dy-s', ''), tools = hh('div', 'dy-tools'), box = hh('div', 'dy-b'), q = hh('input'); let viewing = false;
   q.type = 'search'; q.className = 'dy-q'; q.placeholder = '캐 이름 검색'; q.setAttribute('aria-label', '글 검색'); q.autocomplete = 'off'; q.addEventListener('input', () => { dQ = q.value; rows(); });
   wb.appendChild(tabs); wb.appendChild(sign); wb.appendChild(tools); wb.appendChild(box);
@@ -1155,19 +1185,33 @@ function buildHelp(wb) { wb.textContent = ''; clearInterval(helpT); const box = 
       const cm = pct >= 90 ? '전생에 나라를 구하셨습니다.' : pct >= 70 ? '이 정도면 날 잡으셔도 됩니다.' : pct >= 45 ? '노력하면 됩니다. 노력은 당신이 합니다.' : pct >= 20 ? '부처님도 고개를 갸웃하십니다.' : '다음 생을 기약하십시오.';
       out.textContent = ''; const ph = hh('div', 'mate-p'), im = new Image(); im.src = m[1]; im.alt = ''; im.draggable = false; ph.appendChild(im); out.appendChild(ph); out.appendChild(hh('div', 'gh-n', nm + ' ♥ ' + m[0])); out.appendChild(hh('div', 'gh-p', pct + '%')); out.appendChild(hh('div', 'gh-c', cm)); say.textContent = ''; });
     f.appendChild(t); f.appendChild(ok); sub.appendChild(f); sub.appendChild(out); out.addEventListener('contextmenu', e => e.preventDefault()); });
+  item('전생 보기', () => pastLife(sub, say));
   item('소원 연등', () => { say.textContent = '소원을 적어 띄우십시오'; const f = hh('form', 'hp-q'), note = hh('div', 'hp-note', '이건 제가 못 봅니다.'), t = hh('input'), ok = hh('button', 'pt-b up', '띄우기'); t.id = 'hp-wish'; t.type = 'text'; t.maxLength = 60; t.setAttribute('aria-label', '소원'); t.autocomplete = 'off'; ok.type = 'submit';
     /* 소원은 어디에도 보내지도 저장하지도 않음. 연등만 올라감 */
     f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) return; t.value = ''; shut(); lanternRise(); }); f.appendChild(note); f.appendChild(t); f.appendChild(ok); sub.appendChild(f); });
   item('목탁', () => { say.textContent = ''; const w = hh('div', 'mt'), tot = hh('div', 'mt-t', ''), b = hh('button', 'mt-b'), me = hh('div', 'mt-m', ''); b.type = 'button'; b.setAttribute('aria-label', '목탁 두드리기');
     b.innerHTML = '<img src="moktak.webp" alt="" draggable="false">'; b.addEventListener('contextmenu', e => e.preventDefault());
-    const draw = () => { tot.textContent = ''; me.textContent = MT.me ? '내가 쌓은 공덕 ' + MT.me.toLocaleString('ko-KR') : '두드리면 공덕이 쌓입니다'; };
-    b.addEventListener('click', () => { MT.me++; lsSet('bd_mt', MT.me); draw(); tok(); const p = hh('span', 'mt-p', '+1'); p.style.left = (38 + Math.random() * 24) + '%'; w.appendChild(p); setTimeout(() => p.remove(), 900); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); });
-    w.appendChild(tot); w.appendChild(b); w.appendChild(me); sub.appendChild(w); draw(); });
+    const draw = () => { tot.textContent = MT.all == null ? '' : '지금까지 모두가 두드린 횟수 ' + (MT.all + MT.pend).toLocaleString('ko-KR'); me.textContent = MT.me ? '내가 쌓은 공덕 ' + MT.me.toLocaleString('ko-KR') : '두드리면 공덕이 쌓입니다'; };
+    b.addEventListener('click', () => { MT.me++; MT.pend++; lsSet('bd_mt', MT.me); if (!MT.t) MT.t = setTimeout(mtFlush, 1200); draw(); tok(); const p = hh('span', 'mt-p', '+1'); p.style.left = (38 + Math.random() * 24) + '%'; w.appendChild(p); setTimeout(() => p.remove(), 900); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); });
+    w.appendChild(tot); w.appendChild(b); w.appendChild(me); sub.appendChild(w); MT.draw = () => { if (tot.isConnected) draw(); }; draw(); mtSend(0); });
   /* 맨 아래에 따로, 크게 */
   const lo = hh('button', 'hp-lotus', '연꽃 내려드릴?'); lo.type = 'button'; lo.addEventListener('click', () => { clearInterval(helpT); shut(); lotusRain(); });
   box.appendChild(list); box.appendChild(say); box.appendChild(sub); box.appendChild(lo); wb.appendChild(box); }
 /* 목탁: 모두가 두드린 횟수는 미리보기에선 예시 숫자에서 시작해 이 화면 안에서만 올라감. 진짜 홈페이지에선 서버에 모아 셈 */
-const MT = { all: 0, me: Number(lsGet('bd_mt', 0)) || 0 }; let actx = null;
+/* 전생 보기: 같은 이름이면 늘 같은 전생. 이름은 어디에도 남기지 않음 */
+const PAST_A = ["고려 개경", "조선 한양 저잣거리", "신라 서라벌", "백제 사비성", "가야 바닷가", "1980년대 을지로", "1999년 PC방", "구한말 제물포", "당나라 장안", "에도 뒷골목", "중세 프랑스 수도원", "로마 목욕탕", "이집트 나일강변", "몽골 초원", "길상루 3층", "저승 명부관리청", "청무도 선착장", "동산고 매점", "라이더PC방 13번 자리", "서라벌 절간"];
+const PAST_B = ["바퀴벌레", "목탁 채", "스님 발에 차이던 돌멩이", "떡 훔쳐 먹던 쥐", "과거 시험에 17번 떨어진 선비", "주막 외상 장부", "임금님 수라상의 김", "절 마당 쓸던 빗자루", "장터 약장수", "탈춤 추던 광대", "소금 장수 당나귀", "연못의 잉어", "기와지붕의 고양이", "훈장님 회초리", "포졸에게 쫓기던 엿장수", "공양간 누룽지", "풍경 소리에 맞춰 졸던 동자승", "서당 개", "비 오는 날만 나오던 두꺼비", "관아 앞 해태상"];
+const PAST_C = ["그래서 지금도 구석을 좋아합니다.", "그때 못 먹은 떡이 한이 되어 지금 식탐이 있습니다.", "덕을 많이 쌓아 이번 생에 사람으로 났습니다. 아슬아슬했습니다.", "그때 진 빚이 아직 남았습니다. 오늘 커피는 당신이 사십시오.", "전생에도 월요일을 싫어했습니다.", "그때도 늦잠을 잤습니다. 업은 이어집니다.", "그때 맺은 인연을 이번 생에 캐릭터로 다시 만났습니다.", "전생의 기억은 없지만 허리는 기억합니다.", "그때 못 다 한 말을 지금 방명록에 남기십시오.", "다음 생에도 비슷할 예정입니다.", "그 시절이 좋았습니다. 지금은 카드값이 있습니다.", "부처님도 보고 웃으셨습니다."];
+function pastLife(sub, say) { say.textContent = '당신의 이름을 말해보세요.'; const f = hh('form', 'hp-q'), t = hh('input'), ok = hh('button', 'pt-b up', '보기'), out = hh('div', 'gh'); t.id = 'hp-pl'; t.type = 'text'; t.maxLength = 12; t.placeholder = '이름'; t.setAttribute('aria-label', '이름'); t.autocomplete = 'off'; ok.type = 'submit';
+  f.addEventListener('submit', e => { e.preventDefault(); const nm = t.value.trim(); if (!nm) return; let h1 = 11, h2 = 5, h3 = 3; for (const ch of nm) { const c = ch.codePointAt(0); h1 = (h1 * 33 + c) % 100003; h2 = (h2 * 131 + c) % 99991; h3 = (h3 * 17 + c) % 99989; }
+    out.textContent = ''; out.appendChild(hh('div', 'gh-n', nm + '의 전생')); out.appendChild(hh('div', 'pl-w', PAST_A[h1 % PAST_A.length] + '의 ' + PAST_B[h2 % PAST_B.length])); out.appendChild(hh('div', 'gh-c', PAST_C[h3 % PAST_C.length])); say.textContent = ''; });
+  f.appendChild(t); f.appendChild(ok); sub.appendChild(f); sub.appendChild(out); }
+/* 목탁: 모두가 두드린 횟수는 서버에 모아 셈. 누를 때마다 보내지 않고 1.2초쯤 모았다가 한 번에(한 번에 200까지) */
+const MT = { all: null, me: Number(lsGet('bd_mt', 0)) || 0, pend: 0, t: null, draw: null };
+function mtSend(n) { return gbCall({ act: 'mt', n: n }).then(r => { if (r && r.ok && typeof r.total === 'number') MT.all = r.total; else if (n) MT.pend += n; }).catch(() => { if (n) MT.pend += n; }).then(() => { if (MT.draw) MT.draw(); }); }
+function mtFlush() { MT.t = null; const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; mtSend(n).then(() => { if (MT.pend && !MT.t) MT.t = setTimeout(mtFlush, 1200); }); }
+addEventListener('pagehide', () => { const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; try { navigator.sendBeacon(API, new URLSearchParams({ act: 'mt', n: String(n) })); } catch (e) {} });
+let actx = null;
 function tok() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); const t = actx.currentTime, out = actx.createGain(); out.gain.value = .9; out.connect(actx.destination);
   /* 채가 닿는 '딱': 아주 짧은 잡음을 나무통 울림대(대역 통과)에 통과 */
   const n = actx.createBufferSource(), buf = actx.createBuffer(1, Math.floor(actx.sampleRate * .03), actx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
@@ -1183,7 +1227,7 @@ function lanternRise() { if (matchMedia('(prefers-reduced-motion:reduce)').match
 /* 연꽃 비: 하늘에서 연꽃이 잔뜩 내려옴. 움직임 줄이기를 켠 기기에서는 가운데 글씨만 */
 function lotusRain() { const mid = document.getElementById('mid'); mid.textContent = '사랑합니다!!'; mid.classList.add('show'); setTimeout(() => { if (hot < 0 && cur < 0) mid.classList.remove('show'); }, 5200);
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const sky = document.getElementById('sky'); sky.textContent = '';
-  for (let k = 0; k < 90; k++) { const f = document.createElementNS(NS, 'svg'); f.setAttribute('viewBox', '0 0 100 80'); f.setAttribute('class', 'lt'); f.innerHTML = '<use href="#lotus"/>'; const sz = 34 + Math.random() * 62;
+  for (let k = 0, N = innerWidth <= 680 ? 34 : 90; k < N; k++) { const f = document.createElementNS(NS, 'svg'); f.setAttribute('viewBox', '0 0 100 80'); f.setAttribute('class', 'lt'); f.innerHTML = '<use href="#lotus"/>'; const sz = 34 + Math.random() * 62;
     f.style.cssText = 'left:' + (Math.random() * 104 - 2) + '%;width:' + sz + 'px;animation-duration:' + (3.2 + Math.random() * 3.4) + 's;animation-delay:' + (Math.random() * 2.6) + 's;--sw:' + ((Math.random() * 2 - 1) * 90) + 'px;--r:' + ((Math.random() * 2 - 1) * 200) + 'deg;' + (Math.random() < .3 ? 'filter:hue-rotate(-18deg) brightness(1.25) saturate(.35);' : ''); sky.appendChild(f); }
   setTimeout(() => { sky.textContent = ''; }, 9500); }
 
