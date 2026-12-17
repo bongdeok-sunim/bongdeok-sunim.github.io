@@ -439,6 +439,7 @@ body.admin .admchip { display:block; }
 @media (max-width:680px) { .dy-t { gap:6px 18px; } .hp-list { gap:8px 20px; } .hp-say, .mate-s, .gh-n, .gh-c, .dy-s, .pl-now, .tr-h { white-space:nowrap; } }
 .stage { transform-origin:50% 100%; }
 .stage.bowing { animation:bow 1s ease-in-out; }
+.mid.long { font-size:44px; letter-spacing:.02em; }
 @keyframes bow { 0%,100% { transform:perspective(900px) rotateX(0) translateY(0) scaleY(1); } 50% { transform:perspective(900px) rotateX(62deg) translateY(9%) scaleY(.82); } }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
@@ -1186,6 +1187,7 @@ function buildHelp(wb) { wb.textContent = ''; clearInterval(helpT); const box = 
       out.textContent = ''; const ph = hh('div', 'mate-p'), im = new Image(); im.src = m[1]; im.alt = ''; im.draggable = false; ph.appendChild(im); out.appendChild(ph); out.appendChild(hh('div', 'gh-n', nm + ' ♥ ' + m[0])); out.appendChild(hh('div', 'gh-p', pct + '%')); out.appendChild(hh('div', 'gh-c', cm)); say.textContent = ''; });
     f.appendChild(t); f.appendChild(ok); sub.appendChild(f); sub.appendChild(out); out.addEventListener('contextmenu', e => e.preventDefault()); });
   item('전생 보기', () => pastLife(sub, say));
+  item('108배 대신 해드림', () => { say.textContent = '제가 대신 절해드립니다'; sub.appendChild(mkBtn('pt-b up', '부탁드립니다', () => { shut(); bow108(); })); });
   item('소원 연등', () => { say.textContent = '소원을 적어 띄우십시오'; const f = hh('form', 'hp-q'), note = hh('div', 'hp-note', '이건 제가 못 봅니다.'), t = hh('input'), ok = hh('button', 'pt-b up', '띄우기'); t.id = 'hp-wish'; t.type = 'text'; t.maxLength = 60; t.setAttribute('aria-label', '소원'); t.autocomplete = 'off'; ok.type = 'submit';
     /* 소원은 어디에도 보내지도 저장하지도 않음. 연등만 올라감 */
     f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) return; t.value = ''; shut(); lanternRise(); }); f.appendChild(note); f.appendChild(t); f.appendChild(ok); sub.appendChild(f); });
@@ -1211,6 +1213,14 @@ const MT = { all: null, me: Number(lsGet('bd_mt', 0)) || 0, pend: 0, t: null, dr
 function mtSend(n) { return gbCall({ act: 'mt', n: n }).then(r => { if (r && r.ok && typeof r.total === 'number') MT.all = r.total; else if (n) MT.pend += n; }).catch(() => { if (n) MT.pend += n; }).then(() => { if (MT.draw) MT.draw(); }); }
 function mtFlush() { MT.t = null; const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; mtSend(n).then(() => { if (MT.pend && !MT.t) MT.t = setTimeout(mtFlush, 1200); }); }
 addEventListener('pagehide', () => { const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; try { navigator.sendBeacon(API, new URLSearchParams({ act: 'mt', n: String(n) })); } catch (e) {} });
+/*BOW*/
+/* 108배 대신 해드림: 불상이 앞으로 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠. 가운데에 몇 배째인지 뜸 */
+function bow108() { const st = document.querySelector('.stage'), mid = document.getElementById('mid'); if (st._bow) return; st._bow = 1; let n = 0;
+  const end = () => { st._bow = 0; st.classList.remove('bowing'); st.style.animationDuration = ''; mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long'); if (hot < 0 && cur < 0) mid.classList.remove('show'); }, 4200); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { end(); return; }
+  const one = () => { n++; const d = 1100 + n * 250; /* 갈수록 힘들어서 느려짐 */ mid.classList.remove('long'); mid.textContent = n + '배'; mid.classList.add('show'); st.style.animationDuration = d + 'ms'; st.classList.remove('bowing'); void st.offsetWidth; st.classList.add('bowing'); setTimeout(() => { if (n >= 3) end(); else one(); }, d + 150); };
+  one(); }
+/*/BOW*/
 let actx = null;
 function tok() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); const t = actx.currentTime, out = actx.createGain(); out.gain.value = .9; out.connect(actx.destination);
   /* 채가 닿는 '딱': 아주 짧은 잡음을 나무통 울림대(대역 통과)에 통과 */
