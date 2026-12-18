@@ -439,7 +439,8 @@ body.admin .admchip { display:block; }
 .pl-now { font-size:clamp(11px, 3.2vw, 13px); }
 @media (max-width:680px) { .dy-t { gap:6px 18px; } .hp-list { gap:8px 20px; } .hp-say, .mate-s, .gh-n, .gh-c, .dy-s, .pl-now, .tr-h { white-space:nowrap; } }
 
-.mid.long { font-size:44px; letter-spacing:.02em; }
+.bow-im { position:fixed; z-index:6; margin:0; transform-origin:50% 98.6%; will-change:transform; backface-visibility:hidden; pointer-events:none; user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none; }
+.bow-tx { position:fixed; z-index:7; text-align:center; white-space:nowrap; line-height:1; transform:translateY(-50%); font-family:var(--display); color:#fff; pointer-events:none; -webkit-text-stroke:.09em rgba(11,11,13,.92); paint-order:stroke fill; text-shadow:0 0 .18em rgba(0,0,0,.8); }
 body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 
 .lb-w { margin:0 auto 20px; width:min(420px,100%); }
@@ -1258,19 +1259,27 @@ function mtSend(n) { return gbCall({ act: 'mt', n: n }).then(r => { if (r && r.o
 function mtFlush() { MT.t = null; const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; mtSend(n).then(() => { if (MT.pend && !MT.t) MT.t = setTimeout(mtFlush, 1200); }); }
 addEventListener('pagehide', () => { const n = Math.min(200, MT.pend); if (!n) return; MT.pend -= n; try { navigator.sendBeacon(API, new URLSearchParams({ act: 'mt', n: String(n) })); } catch (e) {} });
 /*BOW*/
-/* 108배 대신 해드림: 불상이 앞으로 푹 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠. 가운데에 몇 배째인지 뜸.
-   그림 안에서만 불상을 눌렀다 펴는 방식(화면 전체를 기울이지 않음) → 배경에 줄무늬·띠가 생기지 않음 */
-function bow108() { const mid = document.getElementById('mid'), parts = [fig.querySelector('image'), document.getElementById('hands'), document.getElementById('pray')]; if (fig._bow) return; fig._bow = 1; let n = 0;
-  /* 절하는 동안은 손·옴을 눌러도 반응 안 함(가운데 글씨가 메뉴 이름으로 덮이지 않게). 끝 인사가 사라질 때 풀림 */
-  document.body.classList.add('busy'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} hot = -1; armed = -1; handEls.forEach(g => g.classList.remove('on'));
-  const pose = k => parts.forEach(p => p.setAttribute('transform', 'translate(0 1010) scale(1 ' + k.toFixed(4) + ') translate(0 -1010)')), rest = () => parts.forEach(p => p.removeAttribute('transform'));
-  const end = () => { fig._bow = 0; pose(1); setTimeout(rest, 2800); mid.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.'; mid.classList.add('show', 'long'); setTimeout(() => { mid.classList.remove('long', 'show'); document.body.classList.remove('busy'); }, 2700); };
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { end(); return; }
-  const one = () => { n++; const d = 1100 + n * 250, t0 = performance.now(); /* 갈수록 힘들어서 느려짐 */ mid.classList.remove('long'); mid.textContent = n + '배'; mid.classList.add('show');
-    const step = now => { const x = Math.min(1, (now - t0) / d), s = Math.sin(Math.PI * x); pose(1 - .7 * s * s); if (x < 1) requestAnimationFrame(step); else { pose(1); setTimeout(() => { if (n >= 3) end(); else one(); }, 150); } };
-    requestAnimationFrame(step); };
-  /* 메뉴 창이 다 걷힌 뒤에 시작(창이 사라지는 중에 그림을 움직이면 가운데에 검은 선이 잠깐 번쩍임). 그 사이에 그림을 미리 '움직일 준비' 상태로 바꿔 둠 */
-  pose(1); setTimeout(one, 420); }
+/* 108배 대신 해드림: 불상이 앞으로 푹 숙였다 일어나기를 딱 세 번 하고는 힘들다고 그만둠.
+   절하는 동안은 그림 위에 똑같은 불상 사진 한 장을 겹쳐 놓고 그 한 장만 눌렀다 폄. 이 움직임은 브라우저가 이미 그려 둔 그림을
+   늘이고 줄이기만 해서(다시 그리지 않음) 가운데에 검은 줄이 번쩍이는 일이 없음. 그림 자체를 매번 다시 그리게 하면 그 줄이 생김 */
+function bow108() { if (fig._bow) return; fig._bow = 1; let n = 0;
+  /* 절하는 동안은 손·옴을 눌러도 반응 안 함. 끝 인사가 사라질 때 풀림 */
+  document.body.classList.add('busy'); try { document.activeElement && document.activeElement.blur(); } catch (e) {} hot = -1; armed = -1; handEls.forEach(g => g.classList.remove('on')); document.getElementById('mid').classList.remove('show');
+  const src = fig.querySelector('image'), r = src.getBoundingClientRect(), hide = [src, document.getElementById('hands'), document.getElementById('labs')];
+  const im = new Image(), tx = document.createElement('div'); im.src = 'guanyin.webp'; im.alt = ''; im.draggable = false; im.className = 'bow-im'; tx.className = 'bow-tx';
+  im.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;';
+  tx.style.cssText = 'left:' + (r.left - r.width * .25) + 'px;width:' + (r.width * 1.5) + 'px;top:' + (r.top + r.height * .47) + 'px;font-size:' + (r.height * 76 / 1024) + 'px;';
+  const frames = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+  const end = () => { hide.forEach(e => { e.style.visibility = ''; }); frames(() => im.remove()); tx.style.fontSize = (r.height * 44 / 1024) + 'px'; tx.textContent = '죄송합니다. 힘들어서 더는 못하겠습니다.';
+    setTimeout(() => { tx.remove(); fig._bow = 0; document.body.classList.remove('busy'); }, 2700); };
+  const one = () => { n++; const d = 1100 + n * 250; /* 갈수록 힘들어서 느려짐 */ tx.textContent = n + '배';
+    const a = im.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.3)' }, { transform: 'scaleY(1)' }], { duration: d, easing: 'ease-in-out' });
+    a.onfinish = () => setTimeout(() => { if (n >= 3) end(); else one(); }, 150); };
+  const go = () => { document.body.appendChild(im); document.body.appendChild(tx); if (matchMedia('(prefers-reduced-motion:reduce)').matches) { im.remove(); end(); return; }
+    /* 겹친 사진이 화면에 뜬 다음에 밑그림을 숨김(순서가 반대면 한순간 빈 화면이 보임) */
+    frames(() => { hide.forEach(e => { e.style.visibility = 'hidden'; }); frames(one); }); };
+  /* 메뉴 창이 다 걷힌 뒤에 시작 */
+  const start = () => setTimeout(go, 420); if (im.decode) im.decode().then(start, start); else start(); }
 /*/BOW*/
 let actx = null;
 function tok() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); const t = actx.currentTime, out = actx.createGain(); out.gain.value = .9; out.connect(actx.destination);
@@ -1387,7 +1396,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218083410';
+const BUILD = '1218090026';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
