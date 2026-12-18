@@ -1328,7 +1328,9 @@ function lanternRise() { if (matchMedia('(prefers-reduced-motion:reduce)').match
     f.style.cssText = 'left:' + (big ? 50 : 8 + Math.random() * 84) + '%;width:' + sz + 'px;margin-left:' + (-sz / 2) + 'px;animation-duration:' + (big ? 9 : 8 + Math.random() * 5) + 's;animation-delay:' + (big ? 0 : .6 + Math.random() * 2.4) + 's;--sw:' + ((Math.random() * 2 - 1) * (big ? 30 : 80)) + 'px;opacity:' + (big ? 1 : .75); sky.appendChild(f); }
   setTimeout(() => { sky.textContent = ''; }, 16500); }
 /* 연꽃 비: 하늘에서 연꽃이 잔뜩 내려옴. 움직임 줄이기를 켠 기기에서는 가운데 글씨만 */
-function lotusRain() { const mid = document.getElementById('mid'); mid.textContent = '사랑합니다!!'; mid.classList.add('show'); setTimeout(() => { if (hot < 0 && cur < 0) mid.classList.remove('show'); }, 5200);
+function lotusRain() { const mid = document.getElementById('mid'); /* 2초 동안은 '사랑합니다!!'만 떠 있고 손·옴을 눌러도 반응 안 함(절하는 중이면 건드리지 않음) */
+  if (!document.body.classList.contains('busy')) { document.body.classList.add('busy'); hot = -1; if (typeof armed !== 'undefined') armed = -1; handEls.forEach(g => g.classList.remove('on')); mid.textContent = '사랑합니다!!'; mid.classList.add('show');
+    setTimeout(() => { document.body.classList.remove('busy'); mid.classList.remove('show'); }, 2000); }
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const sky = document.getElementById('sky'); sky.textContent = '';
   for (let k = 0, N = innerWidth <= 680 ? 34 : 90; k < N; k++) { const f = document.createElementNS(NS, 'svg'); f.setAttribute('viewBox', '0 0 100 80'); f.setAttribute('class', 'lt'); f.innerHTML = '<use href="#lotus"/>'; const sz = 34 + Math.random() * 62;
     f.style.cssText = 'left:' + (Math.random() * 104 - 2) + '%;width:' + sz + 'px;animation-duration:' + (3.2 + Math.random() * 3.4) + 's;animation-delay:' + (Math.random() * 2.6) + 's;--sw:' + ((Math.random() * 2 - 1) * 90) + 'px;--r:' + ((Math.random() * 2 - 1) * 200) + 'deg;' + (Math.random() < .3 ? 'filter:hue-rotate(-18deg) brightness(1.25) saturate(.35);' : ''); sky.appendChild(f); }
@@ -1429,7 +1431,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218092513';
+const BUILD = '1218094145';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
