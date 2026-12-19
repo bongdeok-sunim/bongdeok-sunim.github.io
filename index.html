@@ -1348,7 +1348,7 @@ const TNOTES = {"고도":"고도라는 이름은 원래 마약쟁이 캐릭터 �
 (function () { const el = document.getElementById('clk'), p = n => (n < 10 ? '0' : '') + n, t = () => { const d = new Date(Date.now() + 9 * 36e5); el.textContent = d.getUTCHours() + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }; t(); setInterval(t, 1000); })();
 
 /* 봉덕스님: 제작자 소개. 스님 일대기처럼 쓴 글 한 편. 제목과 글은 관리자 모드에서 그 자리에서 고침(쓴 그대로 저장) */
-const BIO_HEAD = '봉덕스님의 행장', BIO_TEXT = "아주 먼 옛날, 성남에서 태어나 만 3세 타지로 이사가,\n그 후로 이곳 저곳을 전전하며 살아왔습니다.\n\n성년이 되어 미래에 대한 계획은 쥐뿔도 없는 주제에\n대학교를 일주일만에 자퇴하는 패기를 보였으며,\n\n그 후로 한량 백수의 삶을 살며\n간간히 프리랜서 + 작은 사업을 시작하여\n하는 족족 말아먹는 대단한 능력의 소유자이며,\n\n집안에서 온갖 걱정을 한 몸에 받으며 살다가 \n\n주택사기라는 억대의 큰 사기를 당했음에도 \n전혀 기죽지 않아\n주변 사람들 복장을 터지게 만든 장본인입니다.\n\n용기내어 지원했던 웹소설 플랫폼에서 연락이 왔으나\n저에게 자꾸 성기 명칭을 가지라는 단어로 바꾸라 요구하는 바람에\n\n현타를 느낀 저는 다시 한 번 진로를 엿바꿔먹듯 바꿔먹으며\n취준이라는 핑계로 달달한 개꿀 인생을 살다가\n\n백수 주제에 AI챗에 한달에 엄청난 금액을 사용하는 것을 발견한 주변인이\n그렇게 변태같이 즐길거면 차라리 니가 만들어서 포인트라도 벌어라.\n라는 한마디에 제작을 시작한지\n\n벌써 1년이란 시간이 넘었습니다.\n\n현재의 저는 그저 개 두마리를 키우고 있으며\n산책을 나갈때마다 집 앞 한의사 선생님과 개 간식을 주고받는\n소소한 삶을 살고 있습니다.\n\n선생님께서는 아픈 곳이 있으면 언제든 방문하라 하셨지만\n저는 체외충격파 치료를 선호하기에\n단 한번도 방문하지 않은 대단한 고집의 소유자입니다.\n\n뭐, 무엇이든 삼리만상 부처님의 뜻이겠지요.";
+const BIO_HEAD = '봉덕스님의 생애', BIO_TEXT = "아주 먼 옛날, 성남에서 태어나 만 3세 타지로 이사가,\n그 후로 이곳 저곳을 전전하며 살아왔습니다.\n\n성년이 되어 미래에 대한 계획은 쥐뿔도 없는 주제에\n대학교를 일주일만에 자퇴하는 패기를 보였으며,\n\n그 후로 한량 백수의 삶을 살며\n간간히 프리랜서 + 작은 사업을 시작하여\n하는 족족 말아먹는 대단한 능력의 소유자이며,\n\n집안에서 온갖 걱정을 한 몸에 받으며 살다가 \n\n주택사기라는 억대의 큰 사기를 당했음에도 \n전혀 기죽지 않아\n주변 사람들 복장을 터지게 만든 장본인입니다.\n\n용기내어 지원했던 웹소설 플랫폼에서 연락이 왔으나\n저에게 자꾸 성기 명칭을 가지라는 단어로 바꾸라 요구하는 바람에\n\n현타를 느낀 저는 다시 한 번 진로를 엿바꿔먹듯 바꿔먹으며\n취준이라는 핑계로 달달한 개꿀 인생을 살다가\n\n백수 주제에 AI챗에 한달에 엄청난 금액을 사용하는 것을 발견한 주변인이\n그렇게 변태같이 즐길거면 차라리 니가 만들어서 포인트라도 벌어라.\n라는 한마디에 제작을 시작한지\n\n벌써 1년이란 시간이 넘었습니다.\n\n현재의 저는 그저 개 두마리를 키우고 있으며\n산책을 나갈때마다 집 앞 한의사 선생님과 개 간식을 주고받는\n소소한 삶을 살고 있습니다.\n\n선생님께서는 아픈 곳이 있으면 언제든 방문하라 하셨지만\n저는 체외충격파 치료를 선호하기에\n단 한번도 방문하지 않은 대단한 고집의 소유자입니다.\n\n뭐, 무엇이든 삼리만상 부처님의 뜻이겠지요.";
 function buildBio(wb) { wb.textContent = ''; const h = hh('h3', 'bio-h', CF.bioh || BIO_HEAD), p = hh('p', 'letter bio', CF.bio || BIO_TEXT); wb.appendChild(h); wb.appendChild(p);
   if (ADMIN_PW) { const f = hh('div', 'fm'), ti = hh('input'), ta = hh('textarea'), msg = hh('span', 'pt-msg', ''), row = hh('div', 'fm-r'); ti.type = 'text'; ti.maxLength = 40; ti.value = CF.bioh || BIO_HEAD; ti.setAttribute('aria-label', '제목'); ta.rows = 12; ta.maxLength = 5800; ta.value = CF.bio || BIO_TEXT; ta.setAttribute('aria-label', '소개 글');
     f.appendChild(hh('label', null, '제목 · 글 고치기 (쓴 그대로 저장됨)')); f.appendChild(ti); f.appendChild(ta); row.appendChild(msg);
@@ -1437,7 +1437,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1220070127';
+const BUILD = '1220070407';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
