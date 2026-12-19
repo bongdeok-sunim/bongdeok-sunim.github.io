@@ -20,6 +20,7 @@ button { font:inherit; color:inherit; }
 
 .bio-h { margin:4px 0 14px; text-align:center; font-family:var(--display); font-weight:400; font-size:clamp(19px, 5.4vw, 25px); letter-spacing:.14em; color:var(--jade); }
 .letter.bio { text-align:center; word-break:keep-all; }
+.letter.bio2 { margin-top:4.2em; }
 @media (max-width:680px) { .letter.bio { font-size:13.5px; line-height:1.9; } }
 
 /* 바탕을 민무늬 단색으로 두면 일부 맥 크롬이 '아무것도 없는 구역'만 따로 칠하면서 색이 미세하게 달라져 띠가 보임. 눈에 안 보이는 잔무늬를 깔아 그 지름길을 막음 */
@@ -495,7 +496,7 @@ const MENUS = [
   { n:'캐릭터', s:'공개한 캐릭터', wide:1, build: buildChars },
   { n:'플리', s:'플레이리스트', build: buildPli },
   { n:'폐기설정', s:'버린 설정 보관함', build: buildTrash },
-  { n:'봉덕스님', s:'', build: buildBio },
+  { n:'생애와 업적', s:'', build: buildBio },
   { n:'구구절절', s:'', wide:1, build: buildDiary },
   { n:'공개 예정', s:'곧 나올 캐릭터', wide:1, build: buildSoon },
   { n:'잼컨', s:'', build: buildHelp },
@@ -1347,12 +1348,15 @@ const TNOTES = {"고도":"고도라는 이름은 원래 마약쟁이 캐릭터 �
 /* 사이비 아닙니다 밑의 시계: 한국 시각, 숫자만(시:분:초) */
 (function () { const el = document.getElementById('clk'), p = n => (n < 10 ? '0' : '') + n, t = () => { const d = new Date(Date.now() + 9 * 36e5); el.textContent = d.getUTCHours() + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }; t(); setInterval(t, 1000); })();
 
-/* 봉덕스님: 제작자 소개. 스님 일대기처럼 쓴 글 한 편. 제목과 글은 관리자 모드에서 그 자리에서 고침(쓴 그대로 저장) */
-const BIO_HEAD = '봉덕스님의 생애', BIO_TEXT = "아주 먼 옛날, 성남에서 태어나 만 3세 타지로 이사가,\n그 후로 이곳 저곳을 전전하며 살아왔습니다.\n\n성년이 되어 미래에 대한 계획은 쥐뿔도 없는 주제에\n대학교를 일주일만에 자퇴하는 패기를 보였으며,\n\n그 후로 한량 백수의 삶을 살며\n간간히 프리랜서 + 작은 사업을 시작하여\n하는 족족 말아먹는 대단한 능력의 소유자이며,\n\n집안에서 온갖 걱정을 한 몸에 받으며 살다가 \n\n주택사기라는 억대의 큰 사기를 당했음에도 \n전혀 기죽지 않아\n주변 사람들 복장을 터지게 만든 장본인입니다.\n\n용기내어 지원했던 웹소설 플랫폼에서 연락이 왔으나\n저에게 자꾸 성기 명칭을 가지라는 단어로 바꾸라 요구하는 바람에\n\n현타를 느낀 저는 다시 한 번 진로를 엿바꿔먹듯 바꿔먹으며\n취준이라는 핑계로 달달한 개꿀 인생을 살다가\n\n백수 주제에 AI챗에 한달에 엄청난 금액을 사용하는 것을 발견한 주변인이\n그렇게 변태같이 즐길거면 차라리 니가 만들어서 포인트라도 벌어라.\n라는 한마디에 제작을 시작한지\n\n벌써 1년이란 시간이 넘었습니다.\n\n현재의 저는 그저 개 두마리를 키우고 있으며\n산책을 나갈때마다 집 앞 한의사 선생님과 개 간식을 주고받는\n소소한 삶을 살고 있습니다.\n\n선생님께서는 아픈 곳이 있으면 언제든 방문하라 하셨지만\n저는 체외충격파 치료를 선호하기에\n단 한번도 방문하지 않은 대단한 고집의 소유자입니다.\n\n뭐, 무엇이든 삼리만상 부처님의 뜻이겠지요.";
-function buildBio(wb) { wb.textContent = ''; const h = hh('h3', 'bio-h', CF.bioh || BIO_HEAD), p = hh('p', 'letter bio', CF.bio || BIO_TEXT); wb.appendChild(h); wb.appendChild(p);
+/* 생애와 업적: 제작자 소개. 스님 일대기처럼 쓴 글 한 편. 제목과 글은 관리자 모드에서 그 자리에서 고침(쓴 그대로 저장) */
+const BIO_HEAD = '봉덕스님의 생애와 업적', BIO_TEXT = "아주 먼 옛날, 성남에서 태어나 만 3세 타지로 이사가,\n그 후로 이곳 저곳을 전전하며 살아왔습니다.\n\n성년이 되어 미래에 대한 계획은 쥐뿔도 없는 주제에\n대학교를 일주일만에 자퇴하는 패기를 보였으며,\n\n그 후로 한량 백수의 삶을 살다가\n간간히 프리랜서 + 작은 사업을 시작하여\n하는 족족 말아먹는 대단한 능력의 소유자이며,\n\n집안에서 온갖 걱정을 한 몸에 받으며 살다가 \n\n기어코 주택분양사기라는 억대의 큰 사기를 당했음에도 \n전혀 기죽지 않아\n주변 사람들 복장을 터지게 만든 장본인입니다.\n\n용기내어 지원했던 웹소설 플랫폼에서 연락이 왔으나\n저에게 자꾸 성기 명칭을 가지라는 단어로 바꾸라 요구하는 바람에\n\n현타를 느낀 저는 다시 한 번 진로를 엿바꿔먹듯 바꿔먹으며\n취준이라는 핑계로 달달한 개꿀 인생을 살았습니다.\n\n그러다 백수 주제에 AI챗에 한달에 엄청난 금액을 사용하는 것을 발견한 주변인이\n그렇게 변태같이 즐길거면 차라리 니가 만들어서 포인트라도 벌어라.\n라는 한마디에 제작을 시작한지\n\n벌써 1년이란 시간이 넘었습니다.\n\n현재의 저는 그저 개 두마리를 키우고 있으며\n산책을 나갈때마다 집 앞 한의사 선생님과 개 간식을 주고받는\n소소한 삶을 살고 있습니다.\n\n선생님께서는 아픈 곳이 있으면 언제든 방문하라 하셨지만\n저는 체외충격파 치료를 선호하기에\n단 한번도 방문하지 않은 대단한 고집의 소유자입니다.\n\n뭐, 무엇이든 삼리만상 부처님의 뜻이겠지요.\n\n저의 업적으로는 \n마운자로를 맞고도 한 달에 2키로밖에 빼지 못했음에도\n의사선생님에게 개 큰 박수를 받은 경험이 있으며,\n\n주택분양사기의 가해자를 깜빵에 넣은 업적을 이루었고,\n\n편의점에서 술에 취한 유튜버에게 번호를 따인 경험이 있으며,\n평소 거절을 잘 하지 못하는 성격의 제가\n\n90kg 이하는 남자로 보지 못하는 불치병에 걸린 탓에\n갸냘펐던 그 분에게\n그 자리에서 아니오 이뇨 아니요 아뇨 아니오를\n\n무려 10회 외친 업적이 있습니다.";
+function buildBio(wb) { wb.textContent = ''; const h = hh('h3', 'bio-h', ''), box = hh('div', 'bio-w');
+  /* '저의 업적으로는'으로 시작하는 대목은 글을 건드리지 않고 간격만 넓게 띄워 따로 세움 */
+  const draw = () => { h.textContent = CF.bioh || BIO_HEAD; box.textContent = ''; (CF.bio || BIO_TEXT).split(/\n\s*\n(?=저의 업적으로는)/).forEach((t, i) => box.appendChild(hh('p', 'letter bio' + (i ? ' bio2' : ''), t))); };
+  draw(); wb.appendChild(h); wb.appendChild(box);
   if (ADMIN_PW) { const f = hh('div', 'fm'), ti = hh('input'), ta = hh('textarea'), msg = hh('span', 'pt-msg', ''), row = hh('div', 'fm-r'); ti.type = 'text'; ti.maxLength = 40; ti.value = CF.bioh || BIO_HEAD; ti.setAttribute('aria-label', '제목'); ta.rows = 12; ta.maxLength = 5800; ta.value = CF.bio || BIO_TEXT; ta.setAttribute('aria-label', '소개 글');
     f.appendChild(hh('label', null, '제목 · 글 고치기 (쓴 그대로 저장됨)')); f.appendChild(ti); f.appendChild(ta); row.appendChild(msg);
-    row.appendChild(mkBtn('pt-b up', '저장', () => cfgSave({ bioh: ti.value.trim(), bio: ta.value.replace(/\s+$/, '') }, msg).then(ok => { if (ok) { h.textContent = CF.bioh || BIO_HEAD; p.textContent = CF.bio || BIO_TEXT; } }))); f.appendChild(row); wb.appendChild(f); } }
+    row.appendChild(mkBtn('pt-b up', '저장', () => cfgSave({ bioh: ti.value.trim(), bio: ta.value.replace(/\s+$/, '') }, msg).then(ok => { if (ok) draw(); }))); f.appendChild(row); wb.appendChild(f); } }
 const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const fig = document.getElementById('fig');
 /* 그림 속 손 열두 개의 자리(그림 1024칸 기준). MENUS 순서: 왼쪽 위→아래 여섯, 오른쪽 위→아래 여섯 */
@@ -1437,7 +1441,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1220070407';
+const BUILD = '1220072911';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
