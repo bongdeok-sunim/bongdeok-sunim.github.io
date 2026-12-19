@@ -18,6 +18,10 @@ button { font:inherit; color:inherit; }
 :focus-visible { outline:1px solid var(--gold); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.bio-h { margin:4px 0 14px; text-align:center; font-family:var(--display); font-weight:400; font-size:clamp(19px, 5.4vw, 25px); letter-spacing:.14em; color:var(--jade); }
+.letter.bio { text-align:center; word-break:keep-all; }
+@media (max-width:680px) { .letter.bio { font-size:13.5px; line-height:1.9; } }
+
 /* 바탕을 민무늬 단색으로 두면 일부 맥 크롬이 '아무것도 없는 구역'만 따로 칠하면서 색이 미세하게 달라져 띠가 보임. 눈에 안 보이는 잔무늬를 깔아 그 지름길을 막음 */
 html { background:#0b0b0d url(data:image/png;base64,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); }
 body { background:none; }
@@ -491,7 +495,7 @@ const MENUS = [
   { n:'캐릭터', s:'공개한 캐릭터', wide:1, build: buildChars },
   { n:'플리', s:'플레이리스트', build: buildPli },
   { n:'폐기설정', s:'버린 설정 보관함', build: buildTrash },
-  { n:'포스타입', s:'', build: buildGo },
+  { n:'봉덕스님', s:'', build: buildBio },
   { n:'구구절절', s:'', wide:1, build: buildDiary },
   { n:'공개 예정', s:'곧 나올 캐릭터', wide:1, build: buildSoon },
   { n:'잼컨', s:'', build: buildHelp },
@@ -546,7 +550,7 @@ function applyCfg(map) { if (!map) return; const all = CHARS.concat(SOON);
     else if (k === 'dpin') js(o => { CF.pin = o; }); else if (k === 'tup') js(o => { U.tUp = o; }); else if (k === 'cup') js(o => { U.cUp = o; });
     else if (k.indexOf('ua:') === 0) js(o => { CF.uauto[k.slice(3)] = o; });
     else if (k === 'updlog') CF.updlog = v; else if (k === 'updlogAt') CF.updlogAt = v; else if (k.indexOf('ul:') === 0) CF.ulogs[k.slice(3)] = v;
-    else if (k === 'notice2') CF.notice = v; /* 리뉴얼 뒤 안내장을 관리자가 고친 것. 예전 안내장(notice)은 안 씀 */ }); }
+    else if (k === 'notice2') CF.notice = v; else if (k === 'bio') CF.bio = v; else if (k === 'bioh') CF.bioh = v; /* 리뉴얼 뒤 안내장을 관리자가 고친 것. 예전 안내장(notice)은 안 씀 */ }); }
 function cfgCache(items) { const c = lsGet('mb_cfg', {}) || {}; Object.keys(items).forEach(k => { c[k] = items[k]; }); lsSet('mb_cfg', c); }
 function loadCfg() { return gbCall({ act: 'cfg' }).then(r => { if (!r || !r.ok || !r.map) return; applyCfg(r.map); lsSet('mb_cfg', r.map); refreshNew(); }).catch(() => {}); }
 /* 관리자 저장: 고친 시각(tup·cup)과 오늘 자동 일지(ua:날짜)를 같이 적음 → 알아서 NEW!가 붙고 업데이트 로그에 한 줄 */
@@ -1343,10 +1347,12 @@ const TNOTES = {"고도":"고도라는 이름은 원래 마약쟁이 캐릭터 �
 /* 사이비 아닙니다 밑의 시계: 한국 시각, 숫자만(시:분:초) */
 (function () { const el = document.getElementById('clk'), p = n => (n < 10 ? '0' : '') + n, t = () => { const d = new Date(Date.now() + 9 * 36e5); el.textContent = d.getUTCHours() + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }; t(); setInterval(t, 1000); })();
 
-/* 포스타입: 바로 튕겨 보내지 않고 한 번 물어봄. '가욘'은 진짜 링크라 새 창으로 열림 */
-function buildGo(wb) { wb.textContent = ''; const box = hh('div', 'go'); box.appendChild(hh('p', 'go-q', '포스타입으로 가시겠습니까?'));
-  const row = hh('div', 'go-r'), a = hh('a', 'go-y', '가욘'), n = hh('button', 'go-n', '안가욘'); a.href = 'https://www.postype.com/@mulbit'; a.target = '_blank'; a.rel = 'noopener'; n.type = 'button'; n.addEventListener('click', shut);
-  row.appendChild(a); row.appendChild(n); box.appendChild(row); wb.appendChild(box); }
+/* 봉덕스님: 제작자 소개. 스님 일대기처럼 쓴 글 한 편. 제목과 글은 관리자 모드에서 그 자리에서 고침(쓴 그대로 저장) */
+const BIO_HEAD = '봉덕스님의 행장', BIO_TEXT = "아주 먼 옛날, 성남에서 태어나 만 3세 타지로 이사가,\n그 후로 이곳 저곳을 전전하며 살아왔습니다.\n\n성년이 되어 미래에 대한 계획은 쥐뿔도 없는 주제에\n대학교를 일주일만에 자퇴하는 패기를 보였으며,\n\n그 후로 한량 백수의 삶을 살며\n간간히 프리랜서 + 작은 사업을 시작하여\n하는 족족 말아먹는 대단한 능력의 소유자이며,\n\n집안에서 온갖 걱정을 한 몸에 받으며 살다가 \n\n주택사기라는 억대의 큰 사기를 당했음에도 \n전혀 기죽지 않아\n주변 사람들 복장을 터지게 만든 장본인입니다.\n\n용기내어 지원했던 웹소설 플랫폼에서 연락이 왔으나\n저에게 자꾸 성기 명칭을 가지라는 단어로 바꾸라 요구하는 바람에\n\n현타를 느낀 저는 다시 한 번 진로를 엿바꿔먹듯 바꿔먹으며\n취준이라는 핑계로 달달한 개꿀 인생을 살다가\n\n백수 주제에 AI챗에 한달에 엄청난 금액을 사용하는 것을 발견한 주변인이\n그렇게 변태같이 즐길거면 차라리 니가 만들어서 포인트라도 벌어라.\n라는 한마디에 제작을 시작한지\n\n벌써 1년이란 시간이 넘었습니다.\n\n현재의 저는 그저 개 두마리를 키우고 있으며\n산책을 나갈때마다 집 앞 한의사 선생님과 개 간식을 주고받는\n소소한 삶을 살고 있습니다.\n\n선생님께서는 아픈 곳이 있으면 언제든 방문하라 하셨지만\n저는 체외충격파 치료를 선호하기에\n단 한번도 방문하지 않은 대단한 고집의 소유자입니다.\n\n뭐, 무엇이든 삼리만상 부처님의 뜻이겠지요.";
+function buildBio(wb) { wb.textContent = ''; const h = hh('h3', 'bio-h', CF.bioh || BIO_HEAD), p = hh('p', 'letter bio', CF.bio || BIO_TEXT); wb.appendChild(h); wb.appendChild(p);
+  if (ADMIN_PW) { const f = hh('div', 'fm'), ti = hh('input'), ta = hh('textarea'), msg = hh('span', 'pt-msg', ''), row = hh('div', 'fm-r'); ti.type = 'text'; ti.maxLength = 40; ti.value = CF.bioh || BIO_HEAD; ti.setAttribute('aria-label', '제목'); ta.rows = 12; ta.maxLength = 5800; ta.value = CF.bio || BIO_TEXT; ta.setAttribute('aria-label', '소개 글');
+    f.appendChild(hh('label', null, '제목 · 글 고치기 (쓴 그대로 저장됨)')); f.appendChild(ti); f.appendChild(ta); row.appendChild(msg);
+    row.appendChild(mkBtn('pt-b up', '저장', () => cfgSave({ bioh: ti.value.trim(), bio: ta.value.replace(/\s+$/, '') }, msg).then(ok => { if (ok) { h.textContent = CF.bioh || BIO_HEAD; p.textContent = CF.bio || BIO_TEXT; } }))); f.appendChild(row); wb.appendChild(f); } }
 const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const fig = document.getElementById('fig');
 /* 그림 속 손 열두 개의 자리(그림 1024칸 기준). MENUS 순서: 왼쪽 위→아래 여섯, 오른쪽 위→아래 여섯 */
@@ -1431,7 +1437,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1218094145';
+const BUILD = '1220070127';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
