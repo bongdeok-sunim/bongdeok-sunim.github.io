@@ -1407,7 +1407,7 @@ function open(i) { back = document.activeElement; cur = i; bgmOpen(i); const m =
 addEventListener('pointerdown', e => { if (armed >= 0 && !(e.target.closest && e.target.closest('.hand'))) { armed = -1; hot = -1; mark(); } });
 function shut() { bgmShut(cur); armed = -1; hot = -1; veil.classList.remove('open'); document.body.classList.remove('open', 'wide'); cur = -1; mark(); if (back && back.focus) back.focus(); }
 document.getElementById('admchip').addEventListener('click', () => setAdmin(false));
-wx.addEventListener('click', shut); veil.addEventListener('click', e => { if (e.target === veil) shut(); });
+wx.addEventListener('click', shut); /* 창 안에서 누른 채 바깥으로 끌고 나가 떼면 닫히던 것 막음: 바깥에서 누르기 시작했을 때만 닫음 */ let veilDown = false; veil.addEventListener('pointerdown', e => { veilDown = e.target === veil; }); veil.addEventListener('click', e => { const ok = veilDown && e.target === veil; veilDown = false; if (ok) shut(); });
 /* 가운데 합장한 손: 아무 표시 없는 숨은 문. 누르면 관리자 비번 창 */
 document.getElementById('pray').addEventListener('click', () => open(-2));
 /* 맨 위 옴을 누르면 안내문 */
