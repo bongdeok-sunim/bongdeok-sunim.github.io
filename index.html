@@ -537,7 +537,7 @@ const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 /* NEW!: 예전 홈페이지와 같은 규칙·같은 기억(이 브라우저의 mb_seen)을 그대로 씀. 이미 본 건 리뉴얼 뒤에도 본 걸로 남음 */
-const U = { v: '1.1', date: '26.12.22', notes: [], newChars: [], newTrash: [], newSongs: ["Bla Bla Bla - Abbentenza In Fm Mix", "눈물이 안났어", "Loungin'", "Nasty", "난 남자야", "전화번호", "Friday Move (TGIF)", "Breathe", "독백이라 착각하기 쉽다", "Worth It.", "하루에 한번씩", "Carla's Song", "Just Because", "That's Not My Name", "내가 제일 사랑했던 노래", "EGERO"], newDiary: [], nv: '', built: { at: 1797176897268, chars: ['크람푸스'] }, updChars: [], tUp: null, cUp: null };
+const U = { v: '1.1', date: '26.12.22', notes: [], newChars: [], newTrash: [], newSongs: ["Bla Bla Bla - Abbentenza In Fm Mix", "눈물이 안났어", "Loungin'", "Nasty", "난 남자야", "전화번호", "Friday Move (TGIF)", "Breathe", "독백이라 착각하기 쉽다", "Worth It.", "하루에 한번씩", "Carla's Song", "Just Because", "That's Not My Name", "내가 제일 사랑했던 노래", "EGERO"], newDiary: [], nv: '', built: { at: 1797897230713, chars: [], songs: ["Bla Bla Bla - Abbentenza In Fm Mix", "눈물이 안났어", "Loungin'", "Nasty", "난 남자야", "전화번호", "Friday Move (TGIF)", "Breathe", "독백이라 착각하기 쉽다", "Worth It.", "하루에 한번씩", "Carla's Song", "Just Because", "That's Not My Name", "내가 제일 사랑했던 노래", "EGERO"] }, log: { s: 16 }, updChars: [], tUp: null, cUp: null };
 const CF = { ulogs: {}, uauto: {}, updlog: '', updlogAt: '', pin: {}, ulogHist: { '2026-12-09': 'v1.0 업데이트  26.12.09\n+ 캐릭터 1명 / 폐기설정 1개\n+ 캐릭터칸 업데이트 56개', '2026-12-14': 'v1.1 업데이트  26.12.14\n+ 캐릭터 1명' }, notice: '' };
 const SEEN_MAP = lsGet('mb_seen', {}) || {};
 const FOLD = l => l === '캐릭터' ? CHARS : l === '공개 예정' ? SOON : null;
@@ -557,7 +557,7 @@ function applyCfg(map) { if (!map) return; const all = CHARS.concat(SOON);
     if ((m = k.match(/^c:(.+):(tag|intro|hash)$/))) { const c = all.filter(x => x[0] === m[1])[0]; if (!c) return; if (m[2] === 'hash') c[4] = v.split(/\s+/).filter(Boolean); else c[m[2] === 'tag' ? 2 : 3] = v; }
     else if (k.indexOf('t:') === 0) TNOTES[k.slice(2)] = v;
     else if (k === 'newsel') js(o => { U.newChars = [].concat(o.c || []); U.newTrash = [].concat(o.t || []); U.newSongs = [].concat(o.s || []); U.newDiary = [].concat(o.d || []); U.nv = String(o.at || '');
-      if (U.built && Number(o.at || 0) < U.built.at) (U.built.chars || []).forEach(n => { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); })
+      if (U.built && Number(o.at || 0) < U.built.at) { (U.built.chars || []).forEach(n => { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); (U.built.songs || []).forEach(n => { if (U.newSongs.indexOf(n) < 0) U.newSongs.push(n); }); } })
     else if (k === 'dpin') js(o => { CF.pin = o; }); else if (k === 'tup') js(o => { U.tUp = o; }); else if (k === 'cup') js(o => { U.cUp = o; });
     else if (k.indexOf('ua:') === 0) js(o => { CF.uauto[k.slice(3)] = o; });
     else if (k === 'updlog') CF.updlog = v; else if (k === 'updlogAt') CF.updlogAt = v; else if (k.indexOf('ul:') === 0) CF.ulogs[k.slice(3)] = v;
@@ -577,8 +577,8 @@ function cfgSave(items, msgEl) { msgEl.textContent = '저장 중...';
     .catch(() => { msgEl.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; return false; }); }
 
 /* 업데이트 로그: 날짜별 일지 + 고친 것 자동 줄 */
-function autoLogText() { const L = ['v' + U.v + ' 업데이트  ' + (U.date || '')], cnt = [], real = l => (l || []).filter(x => String(x).charAt(0) !== '@').length;
-  if (real(U.newChars)) cnt.push('캐릭터 ' + real(U.newChars) + '명'); if (real(U.newTrash)) cnt.push('폐기설정 ' + real(U.newTrash) + '개'); if (real(U.newSongs)) cnt.push('플리 ' + real(U.newSongs) + '곡');
+function autoLogText() { const L = ['v' + U.v + ' 업데이트  ' + (U.date || '')], cnt = [], real = l => (l || []).filter(x => String(x).charAt(0) !== '@').length, N = (k, l) => U.log ? Number(U.log[k] || 0) : real(l), nc = N('c', U.newChars), nt = N('t', U.newTrash), ns = N('s', U.newSongs);
+  if (nc) cnt.push('캐릭터 ' + nc + '명'); if (nt) cnt.push('폐기설정 ' + nt + '개'); if (ns) cnt.push('플리 ' + ns + '곡');
   if (cnt.length) L.push('+ ' + cnt.join(' / ')); if ((U.updChars || []).length) L.push('+ 캐릭터칸 업데이트 ' + U.updChars.length + '개'); (U.notes || []).forEach(n => { L.push('+ ' + n); }); return L.join('\n'); }
 function ulogAll() { const m = Object.assign({}, CF.ulogHist), mm = String(U.date || '').match(/^(\d\d)\.(\d\d)\.(\d\d)$/);
   if (mm) { const t = autoLogText(); if (t) m['20' + mm[1] + '-' + mm[2] + '-' + mm[3]] = t; }
@@ -1459,7 +1459,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1222085112';
+const BUILD = '1222085350';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
