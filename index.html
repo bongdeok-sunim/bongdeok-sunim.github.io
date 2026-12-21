@@ -455,6 +455,15 @@ body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 
 .lb-w { margin:0 auto 20px; width:min(420px,100%); }
 .lb { text-align:center; }
+.dy-sv { margin-top:8px; font-size:12px; color:var(--jade); letter-spacing:.02em; }
+.dy-dl { margin:14px 0 6px; } .dy-dl:empty { display:none; }
+.dy-dlh { padding:0 0 8px; font-family:var(--display); font-size:15px; color:var(--red); border-bottom:1px solid #2a2a30; }
+.dy-dr { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #1f1f24; }
+.dy-drx { min-width:0; flex:1; text-align:left; }
+.dy-drx b { display:block; margin:2px 0; font-weight:400; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dy-drx p { margin:0; font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dy-dr .fm-r { flex:none; margin:0; gap:6px; }
+.dy-dr .pt-b { margin:0; }
 .lb-slot { display:block; width:100%; padding:13px 16px 12px; background:none; border:1px solid rgba(255,255,255,.85); color:var(--ink); cursor:pointer; box-shadow:0 0 10px rgba(255,255,255,.22), inset 0 0 14px rgba(255,255,255,.07); transition:box-shadow .25s; }
 .lb-slot:hover, .lb.open .lb-slot, .lb.got .lb-slot { box-shadow:0 0 16px rgba(255,255,255,.5), inset 0 0 18px rgba(255,255,255,.13); }
 .lb-t { display:block; font-family:var(--display); font-size:clamp(17px, 5vw, 21px); letter-spacing:.28em; text-indent:.28em; color:#fff; }
@@ -1154,6 +1163,10 @@ function dyRx(r) { const wrap = hh('div', 'dy-rxw'), grid = hh('div', 'dy-rx'), 
   const take = () => { const v = inp.value.replace(/\s/g, ''); if (!v) return; inp.value = ''; const segs = rxSplit(v), good = segs.filter(rxOk); if (good.length < segs.length) say('이모지만 입력가능!'); good.forEach(e => tog(e, true)); };
   inp.addEventListener('input', ev => { if (ev.isComposing) return; take(); }); inp.addEventListener('compositionend', () => setTimeout(take, 0));
   wrap.appendChild(grid); wrap.appendChild(cats); wrap.appendChild(add); wrap.appendChild(inp); wrap.appendChild(msg); say(); draw(); return wrap; }
+/* 구구절절 임시저장: 이 브라우저에만 남음(서버로 안 감). 최근 8개까지 */
+function dyDrafts() { let L = []; try { L = JSON.parse(localStorage.getItem('bd_dydraft') || '[]'); } catch (e) {} return Array.isArray(L) ? L.filter(d => d && d.id) : []; }
+function dyDraftPut(d) { const L = dyDrafts().filter(x => x.id !== d.id); L.unshift(d); L.sort((a, b) => b.t - a.t); try { localStorage.setItem('bd_dydraft', JSON.stringify(L.slice(0, 8))); return true; } catch (e) { return false; } }
+function dyDraftDel(id) { try { localStorage.setItem('bd_dydraft', JSON.stringify(dyDrafts().filter(x => x.id !== id))); } catch (e) {} }
 function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), sign = hh('div', 'dy-s', ''), tools = hh('div', 'dy-tools'), box = hh('div', 'dy-b'), q = hh('input'); let viewing = false;
   q.type = 'search'; q.className = 'dy-q'; q.placeholder = '캐 이름 검색'; q.setAttribute('aria-label', '글 검색'); q.autocomplete = 'off'; q.addEventListener('input', () => { dQ = q.value; rows(); });
   const mail = hh('div', 'lb-w'); wb.appendChild(tabs); wb.appendChild(sign); wb.appendChild(mail); wb.appendChild(tools); wb.appendChild(box);
@@ -1175,9 +1188,11 @@ function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), s
         gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(x => { if (!x || !x.ok) throw new Error('x'); applyCfg(items); cfgCache(items); view(r); }).catch(() => { msg.textContent = '저장 실패'; }); })); row.appendChild(msg); box.appendChild(row); }
     box.appendChild(dyRx(r)); };
   const send = (data, msg, btn) => { data.pw = ADMIN_PW; btn.disabled = true; msg.textContent = '보내는 중...';
-    gbCall(data).then(r => { if (r && r.ok) { const qt = data.tab || (DIARY.filter(x => x.id === data.id)[0] || {}).tab; if (data.act !== 'ddel' && !(dyTab(qt) || {}).quiet) uaDiary(); if (qt) dTab = qt; return loadDiary().then(list); }
+    gbCall(data).then(r => { if (r && r.ok) { const qt = data.tab || (DIARY.filter(x => x.id === data.id)[0] || {}).tab; if (data.act !== 'ddel' && !(dyTab(qt) || {}).quiet) uaDiary(); if (qt) dTab = qt; const dd = data.act !== 'ddel' ? curDraft : null; return loadDiary().then(() => { list(); if (dd) { dyDraftDel(dd); if (curDraft === dd) curDraft = null; } }); }
       msg.textContent = r && r.err === 'pw' ? '비밀번호가 틀렸습니다. 관리자 모드를 다시 켜세요.' : r && r.err === 'none' ? '이미 없는 글입니다.' : '안 됐습니다. 다시 눌러 보세요.'; btn.disabled = false; }).catch(() => { msg.textContent = '연결이 안 됩니다. 다시 눌러 보세요.'; btn.disabled = false; }); };
-  const write = post => { head(false); box.textContent = ''; wb.scrollTop = 0; let tab = post ? post.tab : dTab; const f = hh('div', 'fm'), picRow = hh('div', 'fm-r'), nl = post ? post.text.indexOf('\n') : -1; box.appendChild(mkBtn('ch-bk', '← 그만두기', () => post ? view(post) : list()));
+  let curDraft = null, saveNow = null;
+  /* 글쓰기: 쓰는 동안 3초마다 이 브라우저에 임시저장(최근 8개). 창이 꺼지거나 튕겨도 글쓰기 화면 아래 '임시저장'에서 불러옴. 올리기에 성공하면 그 임시저장은 지움 */
+  const write = (post, dr) => { head(false); box.textContent = ''; wb.scrollTop = 0; let tab = post ? post.tab : dr && dyTab(dr.tab) ? dr.tab : dTab; const f = hh('div', 'fm'), picRow = hh('div', 'fm-r'), nl = post ? post.text.indexOf('\n') : -1; box.appendChild(mkBtn('ch-bk', '← 그만두기', () => { if (saveNow) saveNow(); post ? view(post) : list(); }));
     if (!post) { f.appendChild(hh('label', null, '어디에 쓸까')); const pick = hh('div', 'fm-r'); DTABS.forEach(t => { const b = mkBtn('pt-b' + (t.k === tab ? ' on' : ''), t.name, () => { tab = t.k; Array.prototype.forEach.call(pick.children, x => x.classList.toggle('on', x === b)); picRow.style.display = dyTab(tab).pic ? '' : 'none'; }); pick.appendChild(b); }); f.appendChild(pick); }
     const ti = hh('input'), ta = hh('textarea'); ti.type = 'text'; ti.maxLength = 80; ti.value = post ? (nl < 0 ? post.text : post.text.slice(0, nl)) : ''; ti.autocomplete = 'off'; ti.id = 'dy-ti'; ta.id = 'dy-ta'; ta.rows = tab === 'p' ? 14 : 8; ta.maxLength = 44000; ta.value = post && nl >= 0 ? post.text.slice(nl + 1) : '';
     const l1 = hh('label', null, post ? '제목 (' + dyTab(post.tab).name + ')' : '제목'), l2 = hh('label', null, '내용 (안 써도 됨)'); l1.htmlFor = 'dy-ti'; l2.htmlFor = 'dy-ta'; f.appendChild(l1); f.appendChild(ti); f.appendChild(l2); f.appendChild(ta);
@@ -1189,7 +1204,17 @@ function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), s
         .catch(e => { pm.textContent = e.message === 'pw' ? '비번이 틀림' : e.message === 'full' ? '사진 칸이 꽉 참' : e.message === 'big' ? '사진이 너무 큼' : e.message === 'img' ? '사진 파일이 아님' : '사진 올리기 실패. 다시 해보셈'; }).then(() => { pb.disabled = false; fi.value = ''; }); });
     picRow.appendChild(pb); picRow.appendChild(pm); picRow.appendChild(fi); picRow.style.display = dyTab(tab).pic ? '' : 'none'; f.appendChild(picRow);
     const row = hh('div', 'fm-r'), msg = hh('span', 'pt-msg', '목록엔 "날짜 시간 제목"으로 뜸. 날짜랑 시간은 알아서 붙음.'), ok = mkBtn('pt-b up', post ? '고치기' : '올리기', () => { const tt = ti.value.replace(/\s+/g, ' ').trim(), bd = ta.value.replace(/\s+$/, ''); if (!tt) { msg.textContent = '제목이 비었습니다.'; return; } const v = tt + (bd.trim() ? '\n' + bd : ''); send(post ? { act: 'dedit', id: post.id, text: v } : { act: 'dadd', tab, text: v }, msg, ok); });
-    row.appendChild(msg); row.appendChild(ok); f.appendChild(row); box.appendChild(f); try { ti.focus(); } catch (e) {} };
+    row.appendChild(msg); row.appendChild(ok); f.appendChild(row);
+    const t0 = ti.value, b0 = ta.value, did = dr ? dr.id : 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), sv = hh('div', 'dy-sv', dr ? '임시저장 글 불러옴 · 3초마다 자동저장' : '3초마다 자동저장'), dl = hh('div', 'dy-dl');
+    if (dr) { ti.value = dr.ti; ta.value = dr.ta; } curDraft = did; let last = dr ? dr.ti + '\n' + dr.ta + '\n' + dr.tab : null;
+    const drawDl = () => { const L = dyDrafts().filter(d => d.id !== did); dl.textContent = ''; if (!L.length) return; dl.appendChild(hh('div', 'dy-dlh', '임시저장 ' + L.length + '개'));
+      L.forEach(d => { const r = hh('div', 'dy-dr'), tx = hh('div', 'dy-drx'), bt = hh('div', 'fm-r'); tx.appendChild(hh('span', 'dy-d', dyStamp(d.t) + ' · ' + ((dyTab(d.tab) || {}).name || '') + (d.pid ? ' · 고치던 글' : ''))); tx.appendChild(hh('b', null, String(d.ti || '').trim() || '(제목 없음)')); tx.appendChild(hh('p', null, String(d.ta || '').replace(/\s+/g, ' ').slice(0, 70)));
+        bt.appendChild(mkBtn('pt-b', '불러오기', () => { save(); const p = d.pid ? DIARY.filter(x => x.id === d.pid)[0] : null; write(p || null, d); })); bt.appendChild(sureBtn('삭제', '진짜 삭제', () => { dyDraftDel(d.id); drawDl(); })); r.appendChild(tx); r.appendChild(bt); dl.appendChild(r); }); };
+    const stop = () => { clearInterval(tm); removeEventListener('pagehide', save); document.removeEventListener('visibilitychange', save); if (saveNow === save) saveNow = null; };
+    const save = () => { if (!ta.isConnected || curDraft !== did) { stop(); return; } const a = ti.value, b = ta.value; if (!dr && a === t0 && b === b0) return; if (!a.trim() && !b.trim()) return; const k = a + '\n' + b + '\n' + tab; if (k === last) return;
+      if (dyDraftPut({ id: did, pid: post ? post.id : null, tab, ti: a, ta: b, t: Date.now() })) { last = k; const n = new Date(), p2 = x => (x < 10 ? '0' : '') + x; sv.textContent = '자동저장됨 ' + p2(n.getHours()) + ':' + p2(n.getMinutes()) + ':' + p2(n.getSeconds()); } else sv.textContent = '자동저장 실패: 브라우저 저장 공간이 막혀 있음'; };
+    const tm = setInterval(save, 3000); addEventListener('pagehide', save); document.addEventListener('visibilitychange', save); saveNow = save;
+    f.appendChild(sv); box.appendChild(dl); box.appendChild(f); drawDl(); try { ti.focus(); } catch (e) {} };
   dyDraw = () => { if (box.isConnected && !viewing) list(); }; list(); loadDiary(); }
 
 /* 플리: 위에 노래 목록(칸 없이 옥색 글자만), 아래에 빨간 이전·재생·다음. 재생 = 애플 30초 미리듣기, 링크 = 스포티파이 */
@@ -1349,8 +1374,7 @@ const TNOTES = {"고도":"고도라는 이름은 원래 마약쟁이 캐릭터 �
 /* 사이비 아닙니다 밑의 시계: 한국 시각, 숫자만(시:분:초) */
 (function () { const el = document.getElementById('clk'), p = n => (n < 10 ? '0' : '') + n, t = () => { const d = new Date(Date.now() + 9 * 36e5); el.textContent = d.getUTCHours() + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()); }; t(); setInterval(t, 1000); })();
 
-/* 미연시: 아직 준비 중. 자리만 잡아 둠 */
-function buildBio(wb) { wb.textContent = ''; wb.appendChild(hh('p', 'soon', '준비중')); }
+function buildBio(wb){ wb.textContent=''; wb.appendChild(hh('p','soon','준비중')); }
 const NS = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const fig = document.getElementById('fig');
 /* 그림 속 손 열두 개의 자리(그림 1024칸 기준). MENUS 순서: 왼쪽 위→아래 여섯, 오른쪽 위→아래 여섯 */
@@ -1435,7 +1459,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1220173322';
+const BUILD = '1222084028';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
