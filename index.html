@@ -34,8 +34,8 @@ body { background:none; }
 .lb2.bh { position:relative; display:flex; flex-direction:column; align-items:center; width:100%; max-width:none; margin:0; padding:0; border:0; background:none; }
 .lb2.bh .bh-st { position:relative; width:min(460px, 100%); aspect-ratio:46 / 30; margin:34px 0 0; }
 .bh-st canvas { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
-.bh-st .bh-l { position:absolute; left:50%; top:-1%; width:1px; height:50%; background:rgba(255,255,255,.85); pointer-events:none; }
-.bh-st input.bh-in { position:absolute; z-index:2; left:50%; top:-9%; transform:translateX(-50%); width:98px; margin:0; text-align:center; border:0; border-bottom:1px solid rgba(255,255,255,.9); border-radius:0; background:none; box-shadow:none; color:#fff; font:inherit; font-size:13px; letter-spacing:.3em; text-indent:.3em; padding:0 2px 6px; outline:0; }
+.bh-st .bh-l { position:absolute; left:50%; top:0; width:1px; height:49%; transform:translateX(-.5px); background:rgba(255,255,255,.85); pointer-events:none; }
+.bh-st input.bh-in { position:absolute; z-index:2; left:50%; top:auto; bottom:100%; transform:translateX(-50%); width:98px; margin:0; text-align:center; border:0; border-bottom:1px solid rgba(255,255,255,.9); border-radius:0; background:none; box-shadow:none; color:#fff; font:inherit; font-size:13px; letter-spacing:.3em; text-indent:.3em; padding:0 2px 6px; outline:0; }
 .bh-st input.bh-in::placeholder { color:rgba(255,255,255,.6); }
 .lb2.bh .lb-f { display:flex !important; flex-direction:column; align-items:center; gap:6px; position:static !important; transform:none !important; opacity:1 !important; visibility:visible !important; filter:none !important; width:auto !important; margin:2px 0 0 !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; }
 .lb2.bh .fm-r { display:flex; align-items:center; justify-content:center; gap:14px; margin:0 !important; }
@@ -1519,7 +1519,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1222183424';
+const BUILD = '1222184233';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
