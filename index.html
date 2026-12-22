@@ -662,7 +662,7 @@ function buildUlog(wb) { wb.textContent = ''; const k = ulogSeenKey(), fresh = k
     f.appendChild(row); wb.insertBefore(f, box); } }
 
 /* 구구절절 글·읽음 기록(예전과 같은 저장 칸) */
-const DTABS = [{ k: 'p', name: '제작자 로그', sign: '제작자의 캐릭터 플레이 로그', nw: true, search: true }, { k: 'd', name: '캐릭터 덕질', sign: '알고 하면 더 짜릿한 캐릭터의 설정과 의미들', nw: true, search: true, pic: true }, { k: 'm', name: '나의 일기', sign: '굉장히 사적인 제작 관련 혼잣말들', nw: true, quiet: true }];
+const DTABS = [{ k: 'p', name: '제작자 로그', sign: '제작자의 캐릭터 플레이 로그', nw: true, search: true, pic: true }, { k: 'd', name: '캐릭터 덕질', sign: '알고 하면 더 짜릿한 캐릭터의 설정과 의미들', nw: true, search: true, pic: true }, { k: 'm', name: '나의 일기', sign: '굉장히 사적인 제작 관련 혼잣말들', nw: true, quiet: true, pic: true }];
 let DIARY = lsGet('mb_diary', []) || [], DREAD = lsGet('mb_dread', {}) || {}, DGLANCE = { i: {}, t: {} }, dTab = 'p', dQ = '', dyDraw = null, DLOADED = false;
 (function () { const g = lsGet('mb_dglance', null); if (g && g.i && g.t) DGLANCE = g; })();
 const dyTab = k => DTABS.filter(t => t.k === k)[0];
@@ -1533,7 +1533,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1223003755';
+const BUILD = '1223081902';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
