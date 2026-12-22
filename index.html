@@ -455,6 +455,7 @@ body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 
 .lb-w { margin:0 auto 20px; width:min(420px,100%); }
 .lb { text-align:center; }
+.ch-mv { margin:18px 0 6px; padding:10px 14px; border:1px solid #3a2a26; } .ch-mv .pt-b { margin:0; }
 .dy-sv { margin-top:8px; font-size:12px; color:var(--jade); letter-spacing:.02em; }
 .dy-dl { margin:14px 0 6px; } .dy-dl:empty { display:none; }
 .dy-dlh { padding:0 0 8px; font-family:var(--display); font-size:15px; color:var(--red); border-bottom:1px solid #2a2a30; }
@@ -558,6 +559,7 @@ function applyCfg(map) { if (!map) return; const all = CHARS.concat(SOON);
     else if (k.indexOf('t:') === 0) TNOTES[k.slice(2)] = v;
     else if (k === 'newsel') js(o => { U.newChars = [].concat(o.c || []); U.newTrash = [].concat(o.t || []); U.newSongs = [].concat(o.s || []); U.newDiary = [].concat(o.d || []); U.nv = String(o.at || '');
       if (U.built && Number(o.at || 0) < U.built.at) { (U.built.chars || []).forEach(n => { if (U.newChars.indexOf(n) < 0) U.newChars.push(n); }); (U.built.songs || []).forEach(n => { if (U.newSongs.indexOf(n) < 0) U.newSongs.push(n); }); } })
+    else if (k === 'mv') js(o => { CF.mv = o; Object.keys(o).forEach(n => { const ix = SOON.findIndex(x => x[0] === n); if (ix < 0) return; const c = SOON.splice(ix, 1)[0]; if (c[2] === '공개 예정') c[2] = ''; let at = CHARS.findIndex(x => x[0].localeCompare(n, 'ko') > 0); if (at < 0) at = CHARS.length; CHARS.splice(at, 0, c); }); })
     else if (k === 'dpin') js(o => { CF.pin = o; }); else if (k === 'tup') js(o => { U.tUp = o; }); else if (k === 'cup') js(o => { U.cUp = o; });
     else if (k.indexOf('ua:') === 0) js(o => { CF.uauto[k.slice(3)] = o; });
     else if (k === 'updlog') CF.updlog = v; else if (k === 'updlogAt') CF.updlogAt = v; else if (k.indexOf('ul:') === 0) CF.ulogs[k.slice(3)] = v;
@@ -571,7 +573,7 @@ function cfgSave(items, msgEl) { msgEl.textContent = '저장 중...';
   if (tk.length) { const T = Object.assign({}, U.tUp || {}), now = Date.now(); tk.forEach(k => { T[k.slice(2)] = now; }); items = Object.assign({}, items, { tup: cap(T) }); }
   const cn = []; Object.keys(items).forEach(k => { const m = k.match(/^c:(.+):(tag|intro|hash)$/); if (m && cn.indexOf(m[1]) < 0) cn.push(m[1]); });
   if (cn.length) { const C = Object.assign({}, U.cUp || {}), now = Date.now(); cn.forEach(n => { C[n] = now; }); items = Object.assign({}, items, { cup: cap(C) }); }
-  if (cn.length || tk.length) { const d = kstDay(), A = CF.uauto[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []) }; if (A.d) o.d = 1;
+  if (cn.length || tk.length) { const d = kstDay(), A = CF.uauto[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []) }; if (A.d) o.d = 1; if (A.m) o.m = A.m;
     cn.forEach(n => { if (o.c.indexOf(n) < 0) o.c.push(n); }); tk.forEach(k => { const n = k.slice(2); if (o.t.indexOf(n) < 0) o.t.push(n); }); items = Object.assign({}, items); items['ua:' + d] = JSON.stringify(o); }
   return gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(r => { if (!r || !r.ok) throw new Error('x'); applyCfg(items); cfgCache(items); refreshNew(); msgEl.textContent = '저장했습니다.'; return true; })
     .catch(() => { msgEl.textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.'; return false; }); }
@@ -586,7 +588,7 @@ function ulogAll() { const m = Object.assign({}, CF.ulogHist), mm = String(U.dat
   Object.keys(CF.ulogs).forEach(d => { m[d] = CF.ulogs[d]; });
   const strip = t => { const L = String(t || '').split('\n'); if (/^\s*v\s*\d+(\.\d+)*\s*업데이트/i.test(L[0] || '')) L.shift(); return L.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, ''); };
   const au = d => { const A = CF.uauto[d] || {}, L = [], one = (nm, l) => { l = (l || []).filter(Boolean); if (l.length <= 6) l.forEach(n => { L.push('[' + n + '] ' + nm); }); else L.push('[' + l.slice(0, 3).join(', ') + ' 외 ' + (l.length - 3) + '명] ' + nm); };
-    if (A.d) L.push('[구구절절] 업데이트!'); one('소개 수정', A.c); one('폐기설정 수정', A.t); return L.join('\n'); };
+    if (A.d) L.push('[구구절절] 업데이트!'); one('캐릭터 공개', A.m); one('소개 수정', A.c); one('폐기설정 수정', A.t); return L.join('\n'); };
   Object.keys(CF.uauto).forEach(d => { if (/^\d{4}-\d\d-\d\d$/.test(d) && m[d] == null && au(d)) m[d] = ''; });
   const full = d => { const a = strip(m[d]), b = au(d); return a && b ? a + '\n' + b : a || b; };
   /* 버전: 리뉴얼(2026-12-18) 전 기록은 v1.0부터, 리뉴얼한 날부터는 v2.1부터 0.1씩 */
@@ -1145,7 +1147,7 @@ function dyPicEnc(file) { return new Promise((res, rej) => { const url = URL.cre
     const ts = ['image/webp', 'image/jpeg'], qs = [.86, .8, .72, .62, .5, .38]; for (let i = 0; i < ts.length; i++) for (let j = 0; j < qs.length; j++) { const u = c.toDataURL(ts[i], qs[j]); if (u.indexOf('data:' + ts[i]) === 0 && u.length <= 600000) { res(u); return; } } rej(new Error('big')); };
   im.src = url; }); }
 /* 글을 올리거나 고치면 오늘 자동 일지에 '[구구절절] 업데이트!' 한 줄(하루 한 번). 나의 일기는 안 올림 */
-function uaDiary() { const d = kstDay(), A = CF.uauto[d] || {}; if (A.d) return; const it = {}; it['ua:' + d] = JSON.stringify({ c: [].concat(A.c || []), t: [].concat(A.t || []), d: 1 });
+function uaDiary() { const d = kstDay(), A = CF.uauto[d] || {}; if (A.d) return; const it = {}; it['ua:' + d] = JSON.stringify(Object.assign({ c: [].concat(A.c || []), t: [].concat(A.t || []), d: 1 }, A.m ? { m: A.m } : {}));
   gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(it) }).then(r => { if (!r || !r.ok) return; applyCfg(it); cfgCache(it); refreshNew(); }).catch(() => {}); }
 function dyRx(r) { const wrap = hh('div', 'dy-rxw'), grid = hh('div', 'dy-rx'), add = hh('div', 'dy-add'), msg = hh('div', 'pt-msg', ''); let chain = Promise.resolve(), pend = 0;
   const mine = () => RX_MINE[r.id] || [], setMine = m => { if (m.length) RX_MINE[r.id] = m; else delete RX_MINE[r.id]; lsSet('mb_rx', RX_MINE); }, say = t => { msg.textContent = t || ('내 스티커 ' + mine().length + ' / ' + RX_MAX); };
@@ -1270,7 +1272,15 @@ function charGrid(wb, LIST) { wb.textContent = ''; const top = hh('div', 'ch-top
     d.appendChild(p); d.appendChild(t); box.appendChild(d);
     if (ADMIN_PW) { const f = hh('div', 'fm'), a = hh('input'), b = hh('textarea'), h = hh('input'), msg = hh('span', 'pt-msg', ''), row = hh('div', 'fm-r'); a.type = h.type = 'text'; a.value = c[2] || ''; b.value = c[3] || ''; b.rows = 8; h.value = (c[4] || []).join(' ');
       [['나이ㅣ키ㅣ직업', a, 'ce-a'], ['줄거리', b, 'ce-b'], ['태그 (띄어쓰기로 나눔)', h, 'ce-h']].forEach(x => { const l = hh('label', null, x[0]); x[1].id = x[2]; l.htmlFor = x[2]; f.appendChild(l); f.appendChild(x[1]); }); row.appendChild(msg);
-      row.appendChild(mkBtn('pt-b up', '저장', () => { const it = {}, n = c[0]; if (a.value !== (c[2] || '')) it['c:' + n + ':tag'] = a.value; if (b.value !== (c[3] || '')) it['c:' + n + ':intro'] = b.value; if (h.value !== (c[4] || []).join(' ')) it['c:' + n + ':hash'] = h.value; if (!Object.keys(it).length) { msg.textContent = '바뀐 게 없습니다.'; return; } cfgSave(it, msg).then(ok => { if (ok) { markSeen('c', n); view(c); } }); })); f.appendChild(row); box.appendChild(f); } };
+      row.appendChild(mkBtn('pt-b up', '저장', () => { const it = {}, n = c[0]; if (a.value !== (c[2] || '')) it['c:' + n + ':tag'] = a.value; if (b.value !== (c[3] || '')) it['c:' + n + ':intro'] = b.value; if (h.value !== (c[4] || []).join(' ')) it['c:' + n + ':hash'] = h.value; if (!Object.keys(it).length) { msg.textContent = '바뀐 게 없습니다.'; return; } cfgSave(it, msg).then(ok => { if (ok) { markSeen('c', n); view(c); } }); })); f.appendChild(row); box.appendChild(f);
+      /* 공개 예정 → 캐릭터로 옮기기(관리자만). 옮기면 캐릭터 목록 ㄱㄴㄷ 자리에 들어가고 NEW!가 붙고, 오늘 업데이트 로그에 '[이름] 캐릭터 공개' 한 줄. 옮긴 캐는 되돌릴 수도 있음 */
+      const mvSave = (on, b) => { const n = c[0], now = Date.now(), mv = Object.assign({}, CF.mv || {}), items = {}; b.disabled = true; msg.textContent = '저장 중...';
+        if (on) { mv[n] = now; const C = Object.assign({}, U.cUp || {}); C[n] = now; items.cup = JSON.stringify(C); const d = kstDay(), A = CF.uauto[d] || {}, o = { c: [].concat(A.c || []), t: [].concat(A.t || []), m: [].concat(A.m || []) }; if (A.d) o.d = 1; if (o.m.indexOf(n) < 0) o.m.push(n); items['ua:' + d] = JSON.stringify(o); } else { delete mv[n]; const d = kstDay(), A = CF.uauto[d]; if (A && (A.m || []).indexOf(n) >= 0) items['ua:' + d] = JSON.stringify(Object.assign({}, A, { m: A.m.filter(x => x !== n) })); }
+        items.mv = JSON.stringify(mv);
+        gbCall({ act: 'cfgset', pw: ADMIN_PW, data: JSON.stringify(items) }).then(r => { if (!r || !r.ok) throw new Error('x'); cfgCache(items); if (!on) { location.reload(); return; } applyCfg(items); refreshNew(); charGrid(wb, LIST); }).catch(() => { b.disabled = false; msg.textContent = '저장 실패. 다시 눌러보세요.'; }); };
+      const mrow = hh('div', 'fm-r ch-mv');
+      if (LIST === SOON) { mrow.appendChild(hh('span', 'pt-msg', '공개할 때 누르면 캐릭터 목록으로 옮겨지고 NEW!가 붙음')); mrow.appendChild(sureBtn('캐릭터로 옮기기', '진짜 옮김? 바로 공개됨', b => mvSave(true, b))); box.insertBefore(mrow, f); }
+      else if ((CF.mv || {})[c[0]]) { mrow.appendChild(hh('span', 'pt-msg', '공개 예정에서 옮겨 온 캐릭터')); mrow.appendChild(sureBtn('공개 예정으로 되돌리기', '진짜 되돌림?', b => mvSave(false, b))); box.insertBefore(mrow, f); } } };
   q.addEventListener('input', list); list(); }
 
 /* 캐릭터: 사진과 이름만 줄 세운 바둑판. 누르면 그 자리에서 사진·나이ㅣ키ㅣ직업·줄거리·태그가 펼쳐짐 */
@@ -1459,7 +1469,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1222090832';
+const BUILD = '1222092328';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
