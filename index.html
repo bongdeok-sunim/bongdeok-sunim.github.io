@@ -537,6 +537,13 @@ body.open #lang { visibility:hidden; }
 html[lang=ja] { --body:'Gowun Batang','Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif; }
 html[lang=zh-CN] { --body:'Gowun Batang','Songti SC','Noto Serif SC','Noto Serif CJK SC','SimSun',serif; }
 html[lang=zh-TW] { --body:'Gowun Batang','Songti TC','Noto Serif TC','Noto Serif CJK TC','PMingLiU',serif; }
+
+.dy-ed { width:100%; border-bottom:1px solid #3d382c; padding:8px 2px; cursor:text; }
+.dy-ed:focus-within { border-bottom-color:var(--jade); }
+.fm .dy-ed textarea.dy-seg { display:block; width:100%; border:0; padding:0; margin:0; resize:none; overflow:hidden; min-height:1.8em; line-height:1.8; }
+.dy-ed .dy-pic { position:relative; margin:10px 0; cursor:default; }
+.dy-ed .dy-pic img { max-height:70vh; }
+.dy-ed .dy-px { position:absolute; top:6px; right:6px; background:rgba(11,11,13,.82); }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -1198,6 +1205,29 @@ const rxOk = e => { try { return !!e && e.length <= 12 && !/[\p{L}\p{N}\u0000- ]
 const rxSplit = s => { try { return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment); } catch (e) { return [s]; } };
 const DY_PIC_RE = /^\s*\[사진:([a-z0-9]{6,20})\]\s*$/, DIMG = {};
 function dyImgGet(id) { if (!DIMG[id]) { DIMG[id] = gbCall({ act: 'dimg', id }).then(r => { if (!r || !r.ok || !/^data:image\/(png|webp|jpeg);base64,/.test(r.img || '')) throw new Error('x'); return r.img; }); DIMG[id].catch(() => { delete DIMG[id]; }); } return DIMG[id]; }
+function dyEd() {
+  const el = hh('div', 'dy-ed'); let rows = 8, cur = null, p0 = 0, p1 = 0;
+  const grow = t => { t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight, 26) + 'px'; };
+  const fit = () => { Array.prototype.forEach.call(el.querySelectorAll('textarea'), grow); };
+  const mkT = v => { const t = hh('textarea', 'dy-seg'); t.rows = 1; t.maxLength = 44000; t.value = v || ''; t.spellcheck = false;
+    const mark = () => { cur = t; p0 = t.selectionStart; p1 = t.selectionEnd; };
+    ['focus', 'keyup', 'click', 'input', 'select', 'blur'].forEach(e => t.addEventListener(e, mark)); t.addEventListener('input', () => grow(t)); return t; };
+  const mkP = id => { const fr = hh('div', 'dy-img dy-pic', '사진 불러오는 중...'); fr.dataset.id = id;
+    const x = sureBtn('사진 빼기', '진짜 빼기', () => { const a = fr.previousElementSibling, b = fr.nextElementSibling; if (a && b && a.tagName === 'TEXTAREA' && b.tagName === 'TEXTAREA') { a.value = a.value + (a.value && b.value ? '\n' : '') + b.value; if (cur === b) cur = a; b.remove(); } fr.remove(); fit(); });
+    x.classList.add('dy-px');
+    dyImgGet(id).then(src => { fr.textContent = ''; const im = new Image(); im.alt = ''; im.onload = fit; im.src = src; noSave(im); fr.appendChild(im); fr.appendChild(x); }).catch(() => { fr.textContent = '사진을 못 불러옴 '; fr.appendChild(x); });
+    return fr; };
+  const set = v => { el.textContent = ''; cur = null; let buf = []; String(v || '').split('\n').forEach(line => { const m = line.match(DY_PIC_RE); if (!m) { buf.push(line); return; } el.appendChild(mkT(buf.join('\n'))); buf = []; el.appendChild(mkP(m[1])); });
+    el.appendChild(mkT(buf.join('\n'))); el.firstChild.id = 'dy-ta'; setTimeout(fit, 0); setTimeout(fit, 350); };
+  const get = () => Array.prototype.map.call(el.children, c => c.tagName === 'TEXTAREA' ? c.value : '[사진:' + c.dataset.id + ']').filter((x, i) => x !== '' || el.children.length === 1).join('\n');
+  el.addEventListener('click', e => { if (e.target !== el) return; const t = el.lastElementChild; if (t && t.tagName === 'TEXTAREA') { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} } });
+  addEventListener('resize', () => { if (el.isConnected) fit(); });
+  const o = { el, id: '', maxLength: 0, focus: () => { try { el.firstChild.focus(); } catch (e) {} },
+    insertPic: id => { let t = cur && cur.parentNode === el ? cur : null, a, b; if (t) { a = t.value.slice(0, p0); b = t.value.slice(p1); } else { t = el.lastElementChild; a = t.value; b = ''; }
+      t.value = a.replace(/\n$/, ''); const n = mkT(b.replace(/^\n/, '')), pic = mkP(id); el.insertBefore(pic, t.nextSibling); el.insertBefore(n, pic.nextSibling); fit(); try { n.focus(); n.setSelectionRange(0, 0); } catch (e) {} } };
+  Object.defineProperty(o, 'value', { get, set }); Object.defineProperty(o, 'isConnected', { get: () => el.isConnected });
+  Object.defineProperty(o, 'rows', { get: () => rows, set: v => { rows = v; el.style.minHeight = (v * 1.8) + 'em'; } }); set(''); return o;
+}
 function dyBody(body, text) { body.textContent = ''; let buf = []; const flush = () => { if (!buf.length) return; const t = buf.join('\n'); if (t.replace(/\s/g, '')) body.appendChild(hh('div', 'dy-tx', t.replace(/^\n+|\n+$/g, ''))); buf = []; };
   text.split('\n').forEach(line => { const m = line.match(DY_PIC_RE); if (!m) { buf.push(line); return; } flush(); const fr = hh('div', 'dy-img', '사진 불러오는 중...'); body.appendChild(fr);
     dyImgGet(m[1]).then(src => { fr.textContent = ''; const im = new Image(); im.alt = ''; im.src = src; noSave(im); fr.appendChild(im); }).catch(() => { fr.textContent = '사진을 못 불러옴'; }); }); flush(); }
@@ -1256,13 +1286,13 @@ function buildDiary(wb) { wb.textContent = ''; const tabs = hh('div', 'dy-t'), s
   /* 글쓰기: 쓰는 동안 3초마다 이 브라우저에 임시저장(최근 8개). 창이 꺼지거나 튕겨도 글쓰기 화면 아래 '임시저장'에서 불러옴. 올리기에 성공하면 그 임시저장은 지움 */
   const write = (post, dr) => { head(false); box.textContent = ''; wb.scrollTop = 0; let tab = post ? post.tab : dr && dyTab(dr.tab) ? dr.tab : dTab; const f = hh('div', 'fm'), picRow = hh('div', 'fm-r'), nl = post ? post.text.indexOf('\n') : -1; box.appendChild(mkBtn('ch-bk', '← 그만두기', () => { if (saveNow) saveNow(); post ? view(post) : list(); }));
     if (!post) { f.appendChild(hh('label', null, '어디에 쓸까')); const pick = hh('div', 'fm-r'); DTABS.forEach(t => { const b = mkBtn('pt-b' + (t.k === tab ? ' on' : ''), t.name, () => { tab = t.k; Array.prototype.forEach.call(pick.children, x => x.classList.toggle('on', x === b)); picRow.style.display = dyTab(tab).pic ? '' : 'none'; }); pick.appendChild(b); }); f.appendChild(pick); }
-    const ti = hh('input'), ta = hh('textarea'); ti.type = 'text'; ti.maxLength = 80; ti.value = post ? (nl < 0 ? post.text : post.text.slice(0, nl)) : ''; ti.autocomplete = 'off'; ti.id = 'dy-ti'; ta.id = 'dy-ta'; ta.rows = tab === 'p' ? 14 : 8; ta.maxLength = 44000; ta.value = post && nl >= 0 ? post.text.slice(nl + 1) : '';
-    const l1 = hh('label', null, post ? '제목 (' + dyTab(post.tab).name + ')' : '제목'), l2 = hh('label', null, '내용 (안 써도 됨)'); l1.htmlFor = 'dy-ti'; l2.htmlFor = 'dy-ta'; f.appendChild(l1); f.appendChild(ti); f.appendChild(l2); f.appendChild(ta);
+    const ti = hh('input'), ta = dyEd(); ti.type = 'text'; ti.maxLength = 80; ti.value = post ? (nl < 0 ? post.text : post.text.slice(0, nl)) : ''; ti.autocomplete = 'off'; ti.id = 'dy-ti'; ta.id = 'dy-ta'; ta.rows = tab === 'p' ? 14 : 8; ta.maxLength = 44000; ta.value = post && nl >= 0 ? post.text.slice(nl + 1) : '';
+    const l1 = hh('label', null, post ? '제목 (' + dyTab(post.tab).name + ')' : '제목'), l2 = hh('label', null, '내용 (안 써도 됨)'); l1.htmlFor = 'dy-ti'; l2.htmlFor = 'dy-ta'; f.appendChild(l1); f.appendChild(ti); f.appendChild(l2); f.appendChild(ta.el);
     /* 사진 넣기: 커서 자리에 [사진:번호] 줄을 넣음. 브라우저에서 새로 구워서(메타 없음) 올림 */
-    const pm = hh('span', 'pt-msg', '커서 있는 자리에 들어감'), fi = hh('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.style.display = 'none'; const pb = mkBtn('pt-b', '사진 넣기', () => { fi.value = ''; fi.click(); });
+    const pm = hh('span', 'pt-msg', '커서 있는 자리에 그림으로 들어감'), fi = hh('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.style.display = 'none'; const pb = mkBtn('pt-b', '사진 넣기', () => { fi.value = ''; fi.click(); });
     fi.addEventListener('change', () => { const file = fi.files && fi.files[0]; if (!file) return; pb.disabled = true; pm.textContent = '사진 굽는 중...';
       dyPicEnc(file).then(u => { pm.textContent = '사진 올리는 중...'; return gbCall({ act: 'dimgadd', pw: ADMIN_PW, img: u }).then(r => { if (!r || !r.ok || !r.id) throw new Error(r && r.err === 'pw' ? 'pw' : r && r.err === 'full' ? 'full' : 'x'); DIMG[r.id] = Promise.resolve(u); return r.id; }); })
-        .then(id => { const v = ta.value, at = typeof ta.selectionStart === 'number' ? ta.selectionStart : v.length, a = v.slice(0, at), b = v.slice(ta.selectionEnd == null ? at : ta.selectionEnd), tag = (a && !/\n$/.test(a) ? '\n' : '') + '[사진:' + id + ']\n'; ta.value = a + tag + b.replace(/^\n/, ''); const p = (a + tag).length; try { ta.focus(); ta.setSelectionRange(p, p); } catch (e) {} pm.textContent = '사진 들어감. [사진:…] 줄이 사진 자리임'; })
+        .then(id => { ta.insertPic(id); pm.textContent = '사진 들어감'; })
         .catch(e => { pm.textContent = e.message === 'pw' ? '비번이 틀림' : e.message === 'full' ? '사진 칸이 꽉 참' : e.message === 'big' ? '사진이 너무 큼' : e.message === 'img' ? '사진 파일이 아님' : '사진 올리기 실패. 다시 해보셈'; }).then(() => { pb.disabled = false; fi.value = ''; }); });
     picRow.appendChild(pb); picRow.appendChild(pm); picRow.appendChild(fi); picRow.style.display = dyTab(tab).pic ? '' : 'none'; f.appendChild(picRow);
     const row = hh('div', 'fm-r'), msg = hh('span', 'pt-msg', '목록엔 "날짜 시간 제목"으로 뜸. 날짜랑 시간은 알아서 붙음.'), ok = mkBtn('pt-b up', post ? '고치기' : '올리기', () => { const tt = ti.value.replace(/\s+/g, ' ').trim(), bd = ta.value.replace(/\s+$/, ''); if (!tt) { msg.textContent = '제목이 비었습니다.'; return; } const v = tt + (bd.trim() ? '\n' + bd : ''); send(post ? { act: 'dedit', id: post.id, text: v } : { act: 'dadd', tab, text: v }, msg, ok); });
@@ -1533,7 +1563,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1223081902';
+const BUILD = '1223082736';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
