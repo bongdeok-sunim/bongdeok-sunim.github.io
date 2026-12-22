@@ -525,6 +525,7 @@ body.busy #hands, body.busy #pray, body.busy #om { pointer-events:none; }
 .bgm:hover svg, .bgm:focus-visible svg { opacity:1; filter:drop-shadow(0 0 5px rgba(255,255,255,.85)); }
 .bgm.on svg { opacity:1; filter:drop-shadow(0 0 6px rgba(255,255,255,.8)); }
 body.busy #bgm { pointer-events:auto; }
+@media (max-width:680px) { .dy-tx { font-family:'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif; font-size:clamp(12px, 3.4vw, 14px); line-height:1.75; word-break:keep-all; overflow-wrap:break-word; } }
 </style>
 <button type="button" class="admchip" id="admchip">관리자 모드 · 끄기</button>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -1521,7 +1522,7 @@ function bgmOpen(i) { if (i >= 0 && MENUS[i].n === '플리') { bgmWas = !BGM.pau
 function bgmShut(i) { if (i >= 0 && MENUS[i] && MENUS[i].n === '플리') { try { PV_AUDIO.pause(); } catch (e) {} pliTok++; pliOn = false; pliSay = ''; bgmHold = false; if (bgmWas && bgmWant) bgmPlay(); } }
 /* 새로 올린 게 있으면 알아서 새 걸로 갈아탐: 브라우저가 옛날 파일을 물고 있어서 바뀐 게 안 보이는 일 방지.
    서버의 최신 파일에서 판 번호를 읽어 지금 것과 다르면 주소 끝에 그 번호를 붙여 다시 엶(같은 번호로는 한 번만) */
-const BUILD = '1222185039';
+const BUILD = '1222202100';
 (function () { if (!/^https?:/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => { const m = h.match(/const BUILD = '(\d+)'/); if (!m || m[1] === BUILD) return; if (new URLSearchParams(location.search).get('v') === m[1]) return; location.replace(location.pathname + '?v=' + m[1]); }).catch(() => {}); })();
 </script>
